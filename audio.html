@@ -134,7 +134,7 @@ audio{display:none}
     <div class="qmini qs" id="qMini"></div>
   </div>
 </div>
-<audio id="audio" preload="none" playsinline webkit-playsinline="true" x-webkit-airplay="allow"></audio>
+<audio id="audio" preload="auto" playsinline webkit-playsinline="true" x-webkit-airplay="allow"></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -173,6 +173,8 @@ audio{display:none}
   var stalls=0;
   var lastApplied=null;
   var itemsById={};
+  var hlsPlayer=null;
+  var knownDuration=null;
 
   function canOpus(){
     try{
@@ -272,12 +274,114 @@ audio{display:none}
     });
   }
 
+
+  function destroyHls(){
+    if(hlsPlayer){
+      try{ hlsPlayer.destroy(); }catch(e){}
+      hlsPlayer=null;
+    }
+  }
+  function canNativeHls(){
+    try{
+      var v=audio.canPlayType("application/vnd.apple.mpegurl") || audio.canPlayType("application/x-mpegURL");
+      return !!(v && v!=="no" && v!=="");
+    }catch(e){ return false; }
+  }
+  function loadHlsJs(cb){
+    if(window.Hls){ cb(null); return; }
+    var urls=["https://radioclubhouse.com/vendor/hls.min.js","vendor/hls.min.js"];
+    var i=0;
+    function next(){
+      if(i>=urls.length){ cb(new Error("hls.js")); return; }
+      var s=document.createElement("script");
+      s.src=urls[i++];
+      s.onload=function(){ cb(null); };
+      s.onerror=function(){ next(); };
+      document.head.appendChild(s);
+    }
+    next();
+  }
+  function applyKnownDuration(sec){
+    if(sec!=null && isFinite(Number(sec)) && Number(sec)>0){
+      knownDuration=Number(sec);
+      tDur.textContent=fmtTime(knownDuration);
+    }
+  }
+  function mediaDuration(){
+    var d=audio.duration;
+    if(isFinite(d) && d>0) return d;
+    if(knownDuration && isFinite(knownDuration) && knownDuration>0) return knownDuration;
+    return NaN;
+  }
+  function playMedia(opts){
+    opts=opts||{};
+    if(opts.seek){
+      audio.addEventListener("loadedmetadata", function once(){
+        audio.removeEventListener("loadedmetadata", once);
+        try{ audio.currentTime=opts.seek; }catch(e){}
+      }, {once:true});
+    }
+    var p=audio.play();
+    if(p&&p.catch) p.catch(function(err){
+      var name=err&&err.name?err.name:"";
+      if(name==="NotAllowedError"){
+        setMsg("برای شروع پخش، دکمه ▶ را بزن.", "warn");
+      }else{
+        setMsg("پخش شروع نشد. یک بار دکمه ▶ را بزن.", "warn");
+      }
+    });
+    setMsg("در حال پخش.");
+  }
+  function attachMedia(info, opts){
+    destroyHls();
+    var protocol=info.protocol||"";
+    var stream=apiUrl(info.stream);
+    var hlsUrl=info.hls ? apiUrl(info.hls) : null;
+    var useHls=(protocol==="hls") || (protocol!=="progressive" && !!hlsUrl && !info.live);
+    if(!useHls || !hlsUrl || info.live){
+      audio.src=stream;
+      audio.load();
+      playMedia(opts);
+      return;
+    }
+    if(canNativeHls()){
+      audio.src=hlsUrl;
+      audio.load();
+      playMedia(opts);
+      return;
+    }
+    loadHlsJs(function(err){
+      if(err || !window.Hls || !window.Hls.isSupported()){
+        audio.src=stream;
+        audio.load();
+        playMedia(opts);
+        return;
+      }
+      hlsPlayer=new window.Hls({
+        enableWorker:true,
+        maxBufferLength:30,
+        startLevel:0
+      });
+      hlsPlayer.loadSource(hlsUrl);
+      hlsPlayer.attachMedia(audio);
+      hlsPlayer.on(window.Hls.Events.MANIFEST_PARSED, function(){
+        playMedia(opts);
+      });
+      hlsPlayer.on(window.Hls.Events.ERROR, function(_ev, data){
+        if(data && data.fatal){
+          setMsg("پخش صدا قطع شد. یک بار دیگر امتحان کن.", "err");
+        }
+      });
+    });
+  }
+
   function playId(id, title, opts){
     opts=opts||{};
     primeAudio();
     var q=opts.quality || effectiveQuality();
     lastApplied=q;
     stalls=0;
+    knownDuration=null;
     setMsg("در حال آماده کردن صدا…");
     nowTitle.textContent=title||"در حال بارگذاری";
     nowSub.textContent="کیفیت: "+labelOf(q);
@@ -289,21 +393,14 @@ audio{display:none}
       current={id:id,title:res.j.title||title||id,info:res.j,quality:q};
       nowTitle.textContent=current.title;
       var br=res.j.bitrate? (" · "+res.j.bitrate+" kbps") : "";
-      nowSub.textContent=(res.j.live?"زنده": "کیفیت "+labelOf(q))+br;
-      audio.src=apiUrl(res.j.stream);
-      audio.load();
+      var proto=res.j.protocol==="hls" ? " · شروع سریع" : "";
+      nowSub.textContent=(res.j.live?"زنده": "کیفیت "+labelOf(q))+br+proto;
+      if(res.j.duration){
+        applyKnownDuration(res.j.duration);
+        seek.max=1000;
+      }
       markPlaying(id);
-      var p=audio.play();
-      if(p&&p.catch) p.catch(function(err){
-        var name=err&&err.name?err.name:"";
-        if(name==="NotAllowedError"){
-          setMsg("برای شروع پخش، دکمه ▶ را بزن.", "warn");
-        }else{
-          setMsg("پخش شروع نشد. یک بار دکمه ▶ را بزن.", "warn");
-        }
-      });
-      if(opts.seek){ audio.addEventListener("loadedmetadata", function once(){ audio.removeEventListener("loadedmetadata", once); try{audio.currentTime=opts.seek;}catch(e){} }, {once:true}); }
-      setMsg("در حال پخش.");
+      attachMedia(res.j, opts);
     }).catch(function(e){
       setMsg(e.message||"پخش ممکن نشد.", "err");
     });
@@ -482,7 +579,7 @@ audio{display:none}
   audio.addEventListener("pause", function(){ playBtn.textContent="▶"; playBtn.setAttribute("aria-label","پخش"); });
   audio.addEventListener("timeupdate", function(){
     if(seeking) return;
-    var d=audio.duration, t=audio.currentTime;
+    var d=mediaDuration(), t=audio.currentTime;
     tCur.textContent=fmtTime(t);
     if(isFinite(d) && d>0){
       tDur.textContent=fmtTime(d);
@@ -490,7 +587,7 @@ audio{display:none}
     }
   });
   audio.addEventListener("loadedmetadata", function(){
-    if(isFinite(audio.duration)) tDur.textContent=fmtTime(audio.duration);
+    if(isFinite(audio.duration) && audio.duration>0) applyKnownDuration(audio.duration);
   });
   audio.addEventListener("waiting", function(){
     stalls+=1;
@@ -511,7 +608,7 @@ audio{display:none}
   });
   seek.addEventListener("input", function(){ seeking=true; });
   seek.addEventListener("change", function(){
-    var d=audio.duration;
+    var d=mediaDuration();
     if(isFinite(d) && d>0) audio.currentTime=(Number(seek.value)/1000)*d;
     seeking=false;
   });
