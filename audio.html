@@ -134,7 +134,7 @@ audio{display:none}
     <div class="qmini qs" id="qMini"></div>
   </div>
 </div>
-<audio id="audio" preload="none" playsinline></audio>
+<audio id="audio" preload="none" playsinline webkit-playsinline="true" x-webkit-airplay="allow"></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -175,9 +175,35 @@ audio{display:none}
   var itemsById={};
 
   function canOpus(){
-    return !!(audio.canPlayType && (audio.canPlayType('audio/webm; codecs="opus"') || audio.canPlayType("audio/webm")).replace("no",""));
+    try{
+      var v=audio.canPlayType && (audio.canPlayType('audio/webm; codecs="opus"') || audio.canPlayType("audio/webm"));
+      return !!(v && v!=="no" && v!=="");
+    }catch(e){ return false; }
   }
-  function prefer(){ return canOpus() ? "auto" : "aac"; }
+  function isAppleSafari(){
+    var ua=navigator.userAgent||"";
+    var iOS=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+    var safari=/Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/.test(ua);
+    return iOS || safari;
+  }
+  function prefer(){
+    // iOS Safari often reports canPlayType("audio/webm") as "maybe" but cannot
+    // actually play YouTube Opus. Always request AAC there.
+    if(isAppleSafari()) return "aac";
+    return canOpus() ? "auto" : "aac";
+  }
+  // Must call audio.play() in the same turn as the tap. A later fetch().then(play)
+  // is blocked by iOS Safari (media still loads, so the backend sees 206, but there is no sound).
+  var SILENT_WAV="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
+  function primeAudio(){
+    try{
+      if(!audio.getAttribute("src") && !audio.currentSrc){
+        audio.src=SILENT_WAV;
+      }
+      var p=audio.play();
+      if(p&&p.catch) p.catch(function(){});
+    }catch(e){}
+  }
 
   function autoQuality(){
     var c=navigator.connection || navigator.mozConnection || navigator.webkitConnection;
@@ -248,6 +274,7 @@ audio{display:none}
 
   function playId(id, title, opts){
     opts=opts||{};
+    primeAudio();
     var q=opts.quality || effectiveQuality();
     lastApplied=q;
     stalls=0;
@@ -264,9 +291,17 @@ audio{display:none}
       var br=res.j.bitrate? (" · "+res.j.bitrate+" kbps") : "";
       nowSub.textContent=(res.j.live?"زنده": "کیفیت "+labelOf(q))+br;
       audio.src=apiUrl(res.j.stream);
+      audio.load();
       markPlaying(id);
       var p=audio.play();
-      if(p&&p.catch) p.catch(function(){ setMsg("برای شروع پخش، دکمه پخش را بزن.", "warn"); });
+      if(p&&p.catch) p.catch(function(err){
+        var name=err&&err.name?err.name:"";
+        if(name==="NotAllowedError"){
+          setMsg("برای شروع پخش، دکمه ▶ را بزن.", "warn");
+        }else{
+          setMsg("پخش شروع نشد. یک بار دکمه ▶ را بزن.", "warn");
+        }
+      });
       if(opts.seek){ audio.addEventListener("loadedmetadata", function once(){ audio.removeEventListener("loadedmetadata", once); try{audio.currentTime=opts.seek;}catch(e){} }, {once:true}); }
       setMsg("در حال پخش.");
     }).catch(function(e){
@@ -345,6 +380,10 @@ audio{display:none}
     }
     function beginHold(ev){
       if(ev.type==="mousedown" && ev.button!==0) return;
+      // iOS synthesizes mousedown after touchend; a second hold timer can
+      // fire and suppress the following click (ignoreClickUntil).
+      if(ev.type==="mousedown" && ev.sourceCapabilities && ev.sourceCapabilities.firesTouchEvents) return;
+      if(ev.type==="mousedown" && "ontouchstart" in window) return;
       var p=point(ev);
       startX=p.clientX; startY=p.clientY;
       cancelHold();
@@ -432,8 +471,12 @@ audio{display:none}
   loadPage(true);
 
   playBtn.addEventListener("click", function(){
-    if(audio.paused){ audio.play().catch(function(){}); }
-    else audio.pause();
+    if(audio.paused){
+      var p=audio.play();
+      if(p&&p.catch) p.catch(function(err){
+        setMsg((err&&err.message)||"پخش ممکن نشد. یک بار دیگر دکمه ▶ را بزن.", "err");
+      });
+    } else audio.pause();
   });
   audio.addEventListener("play", function(){ playBtn.textContent="⏸"; playBtn.setAttribute("aria-label","توقف"); });
   audio.addEventListener("pause", function(){ playBtn.textContent="▶"; playBtn.setAttribute("aria-label","پخش"); });
