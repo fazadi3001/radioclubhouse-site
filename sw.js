@@ -3,10 +3,11 @@
  * HLS segments, the live stage/chat API, or the anonymous /rooms/hb ping — those go straight to the network
  * so playback and low-latency stay untouched.
  */
-var CACHE = "rc-shell-v12";
+var CACHE = "rc-shell-v13";
 var PRECACHE = [
   "/",
   "/index.html",
+  "/audio.html",
   "/config.js",
   "/manifest.webmanifest",
   "/vendor/hls.min.js",

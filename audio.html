@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>پخش صوتی یوتیوب | رادیو کلاب هاوس</title>
+<meta name="description" content="گوش دادن به ویدیوهای یوتیوب رادیو کلاب هاوس به‌صورت صوتی، با کیفیت متناسب با سرعت اینترنت.">
+<meta name="theme-color" content="#0a0716">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="صوتی یوتیوب">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#0a0716;--card:#151129;--card2:#1c1736;--line:#2c2550;--text:#f1eefc;--muted:#a49cc4;
+--pink:#ff3d8b;--violet:#8b5cf6;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399;--red:#f87171}
+*{box-sizing:border-box}
+html{color-scheme:dark;overflow-x:hidden=
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;letter-spacing:0;line-height:1.65;-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
+a{color:var(--cyan)}
+.w{width:100%;max-width:1040px;margin:0 auto;padding:0 16px 170px;box-sizing:border-box;overflow-x:hidden}
+.hero{position:relative;overflow:hidden;border-radius:0 0 28px 28px;padding:24px 20px 22px;margin:0 0 16px;
+background:radial-gradient(120% 90% at 85% 0%,#5b21b6 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#be185d 0%,transparent 55%),linear-gradient(160deg,#1a1040,#0a0716 70%)}
+.hrow{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.logo{width:72px;height:72px;border-radius:20px;object-fit:cover;background:#000;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.5)}
+h1{margin:0;font-size:1.45rem;font-weight:800}
+.en{margin:0;color:#d6ccff;font-size:.85rem;opacity:.8}
+.badge{display:inline-flex;gap:7px;align-items:center;margin-top:6px;padding:3px 11px;border-radius:999px;background:rgba(251,191,36,.16);color:#fde68a;font-size:.78rem}
+.sub{text-align:center;margin:14px 0 0;color:#d6ccff;font-size:.88rem}
+.back{display:inline-block;margin-top:10px;color:#d6ccff;font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;overflow:hidden;max-width:100%}
+h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;max-width:100%}
+.note{color:var(--muted);font-size:.8rem;margin:0 0 12px;max-width:100%}
+.paste{display:flex;gap:8px;flex-wrap:wrap}
+.paste input{flex:1 1 100%;min-width:0;max-width:100%;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;padding:12px 14px}
+.paste input::placeholder{color:#7c739e}
+.paste button,.more,.qbtn{font:inherit;font-weight:800;border:0;cursor:pointer;border-radius:14px}
+.paste button{background:linear-gradient(145deg,var(--pink),var(--violet));color:#fff;padding:12px 16px;box-shadow:0 8px 22px rgba(255,61,139,.28)}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+.qbtn{background:var(--card2);color:var(--text);border:1px solid var(--line);padding:8px 8px;font-size:.8rem}
+.qbtn[aria-pressed="true"]{background:linear-gradient(145deg,var(--pink),var(--violet));border-color:transparent;color:#fff}
+.msg{min-height:1.3em;margin:10px 0 0;font-size:.85rem;color:#d6ccff}
+.msg.err{color:var(--red)}.msg.warn{color:var(--gold)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:12px;align-items:stretch;width:100%;text-align:right;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:8px;color:inherit;font:inherit;cursor:pointer}
+.item:hover,.item:focus-visible{border-color:#5b4d99;outline:none}
+.item.playing{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.35)}
+.th{width:112px;flex:0 0 112px;aspect-ratio:16/9;border-radius:12px;object-fit:cover;background:#000;align-self:center}
+.meta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:2px 2px 2px 0}
+.ttl{font-weight:700;font-size:.92rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:.75rem}
+.pill{padding:1px 8px;border-radius:999px;background:rgba(248,113,113,.16);color:#fecaca}
+.pill.short{background:rgba(139,92,246,.18);color:#ddd6fe}
+.more{display:block;width:100%;margin-top:12px;padding:12px;background:var(--card2);color:var(--text);border:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:.72rem;margin-top:18px;line-height:1.6}
+/* sticky player */
+.bar{position:fixed;bottom:0;left:0;right:0;background:rgba(15,11,32,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));z-index:20}
+.barin{width:min(1040px,100%);margin:0 auto;padding:0 4px;max-width:100%;box-sizing:border-box}
+.qmini{margin-top:8px}
+.nowt{font-weight:700;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nows{color:var(--muted);font-size:.75rem}
+.ctrls{display:flex;align-items:center;gap:10px;margin-top:6px}
+.play{width:48px;height:48px;border:0;border-radius:50%;background:linear-gradient(145deg,var(--pink),var(--violet));color:#fff;font-size:1.2rem;cursor:pointer;flex:0 0 48px}
+.seek{flex:1;min-width:0;accent-color:var(--pink);width:100%}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-size:.72rem;direction:ltr}
+audio{display:none}
+@media (max-width:760px){
+  .th{width:96px;flex-basis:96px}
+  .paste{flex-direction:column}
+  .paste button{width:100%}
+  .hrow{flex-direction:column;text-align:center}
+  .hero{padding:22px 16px 20px}
+  h1{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="hero">
+    <div class="hrow">
+      <img class="logo" src="assets/logo.jpg" width="72" height="72" alt="Radio Clubhouse">
+      <div>
+        <h1>پخش صوتی یوتیوب</h1>
+        <p class="en">Radio Clubhouse</p>
+        
+      </div>
+    </div>
+    <p class="sub">ویدیوهای کانال رادیو کلاب هاوس را به‌صورت صوتی گوش کن، یا لینک یوتیوب بگذار. کیفیت بر اساس سرعت اینترنت تنظیم می‌شود.</p>
+    <p class="sub" style="opacity:.85;font-size:.8rem">پخش صدا از همان مسیر زندهٔ سایت می‌آید؛ داخل ایران ممکن است VPN بخواهد.</p>
+    <div style="text-align:center"><a class="back" href="https://radioclubhouse.com">بازگشت به رادیو کلاب هاوس</a></div>
+  </header>
+
+  <section class="card" aria-label="لینک یوتیوب">
+    <h2>لینک یوتیوب</h2>
+    <p class="note">آدرس هر ویدیوی یوتیوب را اینجا بگذار. لینک‌های غیر یوتیوب پذیرفته نمی‌شوند.</p>
+    <form class="paste" id="pasteForm">
+      <input id="urlBox" type="url" inputmode="url" autocomplete="off" placeholder="لینک یوتیوب را اینجا بگذار" aria-label="لینک یوتیوب">
+      <button type="submit">پخش</button>
+    </form>
+    <div class="qs" role="radiogroup" aria-label="کیفیت صدا" id="qGroup"></div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="card" aria-label="ویدیوهای کانال">
+    <h2>ویدیوهای کانال @radioclub301</h2>
+    <p class="note">فهرست از کانال خودمان است. برای شنیدن، روی هر مورد بزن.</p>
+    <div class="list" id="list"></div>
+    <button class="more" id="moreBtn" type="button" hidden>ویدیوهای بیشتر</button>
+    <div class="msg" id="listMsg">در حال بارگذاری فهرست…</div>
+  </section>
+
+  <footer>
+    پخش فقط به‌صورت صوتی است و تصویر ویدیو نشان داده نمی‌شود.<br>
+    رادیو کلاب هاوس
+  </footer>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="barin">
+    <div class="nowt" id="nowTitle">آماده</div>
+    <div class="nows" id="nowSub"></div>
+    <div class="ctrls">
+      <button class="play" id="playBtn" type="button" aria-label="پخش یا توقف">▶</button>
+      <div style="flex:1;min-width:0">
+        <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="جابجایی در فایل">
+        <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+      </div>
+    </div>
+    <div class="qmini qs" id="qMini"></div>
+  </div>
+</div>
+<audio id="audio" preload="none" playsinline></audio>
+
+<script>
+(function(){
+  "use strict";
+  var API_BASE="https://clubhouse-mini.tail4a3417.ts.net/ytaudio";
+  function apiUrl(path){
+    if(!path) return path;
+    if(/^https?:\/\//i.test(path)) return path;
+    if(path.charAt(0)!=="/") path="/"+path;
+    return API_BASE + path;
+  }
+  var audio=document.getElementById("audio");
+  var msg=document.getElementById("msg");
+  var listMsg=document.getElementById("listMsg");
+  var listEl=document.getElementById("list");
+  var moreBtn=document.getElementById("moreBtn");
+  var bar=document.getElementById("bar");
+  var nowTitle=document.getElementById("nowTitle");
+  var nowSub=document.getElementById("nowSub");
+  var playBtn=document.getElementById("playBtn");
+  var seek=document.getElementById("seek");
+  var tCur=document.getElementById("tCur");
+  var tDur=document.getElementById("tDur");
+  var QUALITIES=[
+    {id:"auto",label:"خودکار"},
+    {id:"low",label:"کم · حدود 64"},
+    {id:"medium",label:"متوسط · حدود 128"},
+    {id:"high",label:"زیاد · حدود 160"}
+  ];
+  var quality="auto";
+  var nextPage=null;
+  var current=null;
+  var seeking=false;
+  var stalls=0;
+  var lastApplied=null;
+  var itemsById={};
+
+  function canOpus(){
+    return !!(audio.canPlayType && (audio.canPlayType('audio/webm; codecs="opus"') || audio.canPlayType("audio/webm")).replace("no",""));
+  }
+  function prefer(){ return canOpus() ? "auto" : "aac"; }
+
+  function autoQuality(){
+    var c=navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if(c){
+      if(c.saveData) return "low";
+      var t=c.effectiveType||"";
+      if(t==="slow-2g"||t==="2g") return "low";
+      if(t==="3g") return "medium";
+      if(typeof c.downlink==="number"){
+        if(c.downlink>0 && c.downlink<0.4) return "low";
+        if(c.downlink>0 && c.downlink<1.2) return "medium";
+      }
+      if(t==="4g") return "high";
+    }
+    // iOS often has no Network Information API; medium is safer for Iran.
+    return "medium";
+  }
+  function effectiveQuality(){ return quality==="auto" ? autoQuality() : quality; }
+
+  function setMsg(text, kind){
+    msg.textContent=text||"";
+    msg.className="msg"+(kind?(" "+kind):"");
+  }
+  function fmtTime(sec){
+    if(sec==null || !isFinite(sec) || sec<0) return "0:00";
+    sec=Math.floor(sec);
+    var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+    var mm=(h?String(m).padStart(2,"0"):String(m));
+    var ss=String(s).padStart(2,"0");
+    return h? (h+":"+mm+":"+ss) : (mm+":"+ss);
+  }
+  function fmtDate(iso){
+    if(!iso) return "";
+    var d=iso.slice(0,10);
+    return d;
+  }
+
+  function renderQuality(into){
+    into.innerHTML="";
+    QUALITIES.forEach(function(q){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="qbtn";
+      b.textContent=q.label;
+      b.setAttribute("aria-pressed", quality===q.id ? "true":"false");
+      b.addEventListener("click", function(){ setQuality(q.id); });
+      into.appendChild(b);
+    });
+  }
+  function setQuality(q){
+    quality=q;
+    renderQuality(document.getElementById("qGroup"));
+    renderQuality(document.getElementById("qMini"));
+    if(current && lastApplied && lastApplied!==effectiveQuality()){
+      var t=audio.currentTime||0;
+      playId(current.id, current.title, {seek:t, keep:true});
+    }
+  }
+  renderQuality(document.getElementById("qGroup"));
+  renderQuality(document.getElementById("qMini"));
+
+  function markPlaying(id){
+    Array.prototype.forEach.call(document.querySelectorAll(".item"), function(el){
+      el.classList.toggle("playing", el.getAttribute("data-id")===id);
+    });
+  }
+
+  function playId(id, title, opts){
+    opts=opts||{};
+    var q=effectiveQuality();
+    lastApplied=q;
+    stalls=0;
+    setMsg("در حال آماده کردن صدا…");
+    nowTitle.textContent=title||"در حال بارگذاری";
+    nowSub.textContent="کیفیت: "+labelOf(q);
+    bar.hidden=false;
+    var url="/api/resolve?id="+encodeURIComponent(id)+"&quality="+encodeURIComponent(q)+"&prefer="+encodeURIComponent(prefer());
+    fetch(apiUrl(url)).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+    .then(function(res){
+      if(!res.j || !res.j.ok){ throw new Error((res.j&&res.j.error)||"آماده نشد"); }
+      current={id:id,title:res.j.title||title||id,info:res.j,quality:q};
+      nowTitle.textContent=current.title;
+      var br=res.j.bitrate? (" · "+res.j.bitrate+" kbps") : "";
+      nowSub.textContent=(res.j.live?"زنده": "کیفیت "+labelOf(q))+br;
+      audio.src=apiUrl(res.j.stream);
+      markPlaying(id);
+      var p=audio.play();
+      if(p&&p.catch) p.catch(function(){ setMsg("برای شروع پخش، دکمه پخش را بزن.", "warn"); });
+      if(opts.seek){ audio.addEventListener("loadedmetadata", function once(){ audio.removeEventListener("loadedmetadata", once); try{audio.currentTime=opts.seek;}catch(e){} }, {once:true}); }
+      setMsg("در حال پخش.");
+    }).catch(function(e){
+      setMsg(e.message||"پخش ممکن نشد.", "err");
+    });
+  }
+  function labelOf(q){
+    var f=QUALITIES.find(function(x){return x.id===q});
+    return f?f.label.split(" · ")[0]:q;
+  }
+
+  document.getElementById("pasteForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var v=document.getElementById("urlBox").value.trim();
+    if(!v){ setMsg("اول لینک یوتیوب را بگذار.", "warn"); return; }
+    playId(v, "لینک گذاشته‌شده");
+  });
+
+  function renderItems(items, append){
+    if(!append) listEl.innerHTML="";
+    items.forEach(function(it){
+      itemsById[it.id]=it;
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="item";
+      b.setAttribute("data-id", it.id);
+      var img=document.createElement("img");
+      img.className="th";
+      img.alt="";
+      img.loading="lazy";
+      img.src=apiUrl(it.thumb || ("/api/thumb?id="+encodeURIComponent(it.id)));
+      var meta=document.createElement("div");
+      meta.className="meta";
+      var ttl=document.createElement("div");
+      ttl.className="ttl";
+      ttl.textContent=it.title||it.id;
+      var row=document.createElement("div");
+      row.className="row2";
+      if(it.live){ var p=document.createElement("span"); p.className="pill"; p.textContent="زنده"; row.appendChild(p); }
+      else if(it.upcoming){ var p2=document.createElement("span"); p2.className="pill"; p2.textContent="به‌زودی"; row.appendChild(p2); }
+      else if(it.short){ var p3=document.createElement("span"); p3.className="pill short"; p3.textContent="شورت"; row.appendChild(p3); }
+      if(it.duration){ var d=document.createElement("span"); d.textContent=fmtTime(it.duration); row.appendChild(d); }
+      if(it.published){ var dt=document.createElement("span"); dt.textContent=fmtDate(it.published); row.appendChild(dt); }
+      meta.appendChild(ttl); meta.appendChild(row);
+      b.appendChild(img); b.appendChild(meta);
+      b.addEventListener("click", function(){ playId(it.id, it.title); });
+      listEl.appendChild(b);
+    });
+  }
+
+  function loadPage(initial){
+    listMsg.textContent=initial?"در حال بارگذاری فهرست…":"در حال گرفتن موارد بیشتر…";
+    var url="/api/videos?max=24";
+    if(nextPage && !initial) url+="&pageToken="+encodeURIComponent(nextPage);
+    fetch(apiUrl(url)).then(function(r){return r.json();}).then(function(j){
+      if(!j.ok) throw new Error(j.error||"فهرست نیامد");
+      renderItems(j.items||[], !initial && !!document.querySelector(".item"));
+      nextPage=j.nextPageToken||null;
+      moreBtn.hidden=!nextPage;
+      var n=(j.items||[]).length;
+      listMsg.textContent= n? (j.total? ("نمایش از "+(j.total)+" ویدیو") : "") : "ویدیویی پیدا نشد.";
+    }).catch(function(e){
+      listMsg.textContent=e.message||"فهرست کانال الان در دسترس نیست.";
+      listMsg.className="msg err";
+    });
+  }
+  moreBtn.addEventListener("click", function(){ loadPage(false); });
+  loadPage(true);
+
+  playBtn.addEventListener("click", function(){
+    if(audio.paused){ audio.play().catch(function(){}); }
+    else audio.pause();
+  });
+  audio.addEventListener("play", function(){ playBtn.textContent="⏸"; playBtn.setAttribute("aria-label","توقف"); });
+  audio.addEventListener("pause", function(){ playBtn.textContent="▶"; playBtn.setAttribute("aria-label","پخش"); });
+  audio.addEventListener("timeupdate", function(){
+    if(seeking) return;
+    var d=audio.duration, t=audio.currentTime;
+    tCur.textContent=fmtTime(t);
+    if(isFinite(d) && d>0){
+      tDur.textContent=fmtTime(d);
+      seek.value=String(Math.round((t/d)*1000));
+    }
+  });
+  audio.addEventListener("loadedmetadata", function(){
+    if(isFinite(audio.duration)) tDur.textContent=fmtTime(audio.duration);
+  });
+  audio.addEventListener("waiting", function(){
+    stalls+=1;
+    if(quality==="auto" && stalls>=2 && lastApplied!=="low" && current){
+      var order=["high","medium","low"];
+      var i=order.indexOf(lastApplied);
+      var next= i>=0 && i<order.length-1 ? order[i+1] : "low";
+      if(next!==lastApplied){
+        setMsg("اینترنت کند بود؛ کیفیت آمد پایین‌تر.", "warn");
+        var t=audio.currentTime||0;
+        lastApplied=next; // prevent loops until resolve returns
+        playId(current.id, current.title, {seek:t, keep:true});
+      }
+    }
+  });
+  audio.addEventListener("error", function(){
+    setMsg("پخش صدا قطع شد. یک بار دیگر امتحان کن.", "err");
+  });
+  seek.addEventListener("input", function(){ seeking=true; });
+  seek.addEventListener("change", function(){
+    var d=audio.duration;
+    if(isFinite(d) && d>0) audio.currentTime=(Number(seek.value)/1000)*d;
+    seeking=false;
+  });
+
+  // Deep link: ?v=ID or ?url=
+  try{
+    var sp=new URLSearchParams(location.search);
+    var dv=sp.get("v")||sp.get("url")||sp.get("id");
+    if(dv){ document.getElementById("urlBox").value=dv; playId(dv, "لینک"); }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
