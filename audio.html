@@ -16,7 +16,7 @@
 :root{--bg:#0a0716;--card:#151129;--card2:#1c1736;--line:#2c2550;--text:#f1eefc;--muted:#a49cc4;
 --pink:#ff3d8b;--violet:#8b5cf6;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399;--red:#f87171}
 *{box-sizing:border-box}
-html{color-scheme:dark;overflow-x:hidden=
+html{color-scheme:dark;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;letter-spacing:0;line-height:1.65;-webkit-text-size-adjust:100%;overflow-x:hidden;max-width:100%}
 a{color:var(--cyan)}
 .w{width:100%;max-width:1040px;margin:0 auto;padding:0 16px 170px;box-sizing:border-box;overflow-x:hidden}
@@ -43,7 +43,8 @@ h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;max-width:100%}
 .msg{min-height:1.3em;margin:10px 0 0;font-size:.85rem;color:#d6ccff}
 .msg.err{color:var(--red)}.msg.warn{color:var(--gold)}
 .list{display:flex;flex-direction:column;gap:8px}
-.item{display:flex;gap:12px;align-items:stretch;width:100%;text-align:right;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:8px;color:inherit;font:inherit;cursor:pointer}
+.item{display:flex;gap:12px;align-items:stretch;width:100%;text-align:right;background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:8px;color:inherit;font:inherit;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.item *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .item:hover,.item:focus-visible{border-color:#5b4d99;outline:none}
 .item.playing{border-color:var(--cyan);box-shadow:0 0 0 1px rgba(34,211,238,.35)}
 .th{width:112px;flex:0 0 112px;aspect-ratio:16/9;border-radius:12px;object-fit:cover;background:#000;align-self:center}
@@ -73,6 +74,8 @@ audio{display:none}
   .hero{padding:22px 16px 20px}
   h1{font-size:1.3rem}
 }
+.toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241b45;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.82rem;line-height:1.4;z-index:30;opacity:0;pointer-events:none;transition:opacity .18s ease;direction:rtl}
+.toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -132,6 +135,7 @@ audio{display:none}
   </div>
 </div>
 <audio id="audio" preload="none" playsinline></audio>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -157,6 +161,7 @@ audio{display:none}
   var tDur=document.getElementById("tDur");
   var QUALITIES=[
     {id:"auto",label:"خودکار"},
+    {id:"xlow",label:"خیلی کم · 32"},
     {id:"low",label:"کم · حدود 64"},
     {id:"medium",label:"متوسط · حدود 128"},
     {id:"high",label:"زیاد · حدود 160"}
@@ -179,9 +184,10 @@ audio{display:none}
     if(c){
       if(c.saveData) return "low";
       var t=c.effectiveType||"";
-      if(t==="slow-2g"||t==="2g") return "low";
+      if(t==="slow-2g"||t==="2g") return "xlow";
       if(t==="3g") return "medium";
       if(typeof c.downlink==="number"){
+        if(c.downlink>0 && c.downlink<0.15) return "xlow";
         if(c.downlink>0 && c.downlink<0.4) return "low";
         if(c.downlink>0 && c.downlink<1.2) return "medium";
       }
@@ -242,7 +248,7 @@ audio{display:none}
 
   function playId(id, title, opts){
     opts=opts||{};
-    var q=effectiveQuality();
+    var q=opts.quality || effectiveQuality();
     lastApplied=q;
     stalls=0;
     setMsg("در حال آماده کردن صدا…");
@@ -279,6 +285,101 @@ audio{display:none}
     playId(v, "لینک گذاشته‌شده");
   });
 
+  var toast=document.getElementById("toast");
+  var toastTimer=null;
+  function showToast(text){
+    toast.textContent=text;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toast.classList.remove("show"); }, 1600);
+  }
+  function fallbackCopy(text){
+    return new Promise(function(resolve, reject){
+      var ta=document.createElement("textarea");
+      ta.value=text;
+      ta.setAttribute("readonly", "");
+      ta.style.position="fixed";
+      ta.style.top="0";
+      ta.style.left="0";
+      ta.style.opacity="0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try{ ta.setSelectionRange(0, text.length); }catch(e){}
+      var ok=false;
+      try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+      document.body.removeChild(ta);
+      if(ok) resolve(); else reject(new Error("copy"));
+    });
+  }
+  function copyYoutubeLink(id){
+    var url="https://youtu.be/"+id;
+    var done=function(){ showToast("لینک کپی شد"); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(function(){
+        fallbackCopy(url).then(done).catch(function(){});
+      });
+      return;
+    }
+    fallbackCopy(url).then(done).catch(function(){});
+  }
+  function bindItemPress(b, it){
+    var holdTimer=null;
+    var ignoreClickUntil=0;
+    var startX=0, startY=0;
+    var lastCopyAt=0;
+    function point(ev){
+      if(ev.touches && ev.touches[0]) return ev.touches[0];
+      if(ev.changedTouches && ev.changedTouches[0]) return ev.changedTouches[0];
+      return ev;
+    }
+    function cancelHold(){
+      if(holdTimer){ clearTimeout(holdTimer); holdTimer=null; }
+    }
+    function copyOnce(){
+      var now=Date.now();
+      if(now-lastCopyAt<700) return;
+      lastCopyAt=now;
+      ignoreClickUntil=now+800;
+      copyYoutubeLink(it.id);
+    }
+    function beginHold(ev){
+      if(ev.type==="mousedown" && ev.button!==0) return;
+      var p=point(ev);
+      startX=p.clientX; startY=p.clientY;
+      cancelHold();
+      holdTimer=setTimeout(function(){
+        holdTimer=null;
+        copyOnce();
+      }, 600);
+    }
+    function moveHold(ev){
+      if(!holdTimer) return;
+      var p=point(ev);
+      if(Math.abs(p.clientX-startX)>12 || Math.abs(p.clientY-startY)>12) cancelHold();
+    }
+    b.addEventListener("mousedown", beginHold);
+    b.addEventListener("touchstart", beginHold, {passive:true});
+    b.addEventListener("mousemove", moveHold);
+    b.addEventListener("touchmove", moveHold, {passive:true});
+    b.addEventListener("mouseup", cancelHold);
+    b.addEventListener("mouseleave", cancelHold);
+    b.addEventListener("touchend", cancelHold);
+    b.addEventListener("touchcancel", cancelHold);
+    b.addEventListener("contextmenu", function(ev){
+      ev.preventDefault();
+      cancelHold();
+      copyOnce();
+    });
+    b.addEventListener("click", function(ev){
+      if(Date.now()<ignoreClickUntil){
+        ev.preventDefault();
+        return;
+      }
+      playId(it.id, it.title);
+    });
+  }
+
   function renderItems(items, append){
     if(!append) listEl.innerHTML="";
     items.forEach(function(it){
@@ -306,7 +407,7 @@ audio{display:none}
       if(it.published){ var dt=document.createElement("span"); dt.textContent=fmtDate(it.published); row.appendChild(dt); }
       meta.appendChild(ttl); meta.appendChild(row);
       b.appendChild(img); b.appendChild(meta);
-      b.addEventListener("click", function(){ playId(it.id, it.title); });
+      bindItemPress(b, it);
       listEl.appendChild(b);
     });
   }
@@ -350,15 +451,15 @@ audio{display:none}
   });
   audio.addEventListener("waiting", function(){
     stalls+=1;
-    if(quality==="auto" && stalls>=2 && lastApplied!=="low" && current){
-      var order=["high","medium","low"];
+    if(quality==="auto" && stalls>=2 && lastApplied!=="xlow" && current){
+      var order=["high","medium","low","xlow"];
       var i=order.indexOf(lastApplied);
-      var next= i>=0 && i<order.length-1 ? order[i+1] : "low";
+      var next= i>=0 && i<order.length-1 ? order[i+1] : "xlow";
       if(next!==lastApplied){
         setMsg("اینترنت کند بود؛ کیفیت آمد پایین‌تر.", "warn");
         var t=audio.currentTime||0;
         lastApplied=next; // prevent loops until resolve returns
-        playId(current.id, current.title, {seek:t, keep:true});
+        playId(current.id, current.title, {seek:t, keep:true, quality:next});
       }
     }
   });
