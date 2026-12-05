@@ -552,7 +552,13 @@ function clearPreview(id){if(hoverId!==id)return;hoverId=null;drawNow()}
 function mark(){for(var id in rooms){var b=rooms[id].btn;b.classList.toggle("play",id===cur&&rooms[id].state==="");b.classList.toggle("load",id===cur&&rooms[id].state!=="");
  b.querySelector(".lri").textContent=id===cur?(rooms[id].state===""?"❚❚":"…"):"▶";b.setAttribute("aria-pressed",id===cur?"true":"false")}drawNow()}
 var stopping=false,roomSeek=false,roomTries=0;
-function stopRoom(msg){stopping=true;vizOff();if(hls){try{hls.destroy()}catch(e){}hls=null}try{ra.pause();ra.removeAttribute("src");ra.load()}catch(e){}
+/* low-latency tuning for room audio (single-level HLS): 3 s live-sync target + gentle 1.06x catch-up only while the buffer is healthy (>2.2 s) and there was no stall in the last 30 s */
+var tuneT=0,tuneW=null;
+function tuneStop(){if(tuneT){clearInterval(tuneT);tuneT=0}if(tuneW){ra.removeEventListener("waiting",tuneW);tuneW=null}try{ra.playbackRate=1}catch(e){}}
+function tuneStart(h){tuneStop();var last=0;tuneW=function(){if(ra.currentTime>3)last=Date.now()};ra.addEventListener("waiting",tuneW);
+ tuneT=setInterval(function(){try{var r=ra.buffered,b=r.length?r.end(r.length-1)-ra.currentTime:0,l=h.latency,g=h.targetLatency,w=1;
+  if(!ra.paused&&l!=null&&g!=null&&Date.now()-last>30000&&b>2.2&&l>g+.4)w=1.06;if(ra.playbackRate!==w)ra.playbackRate=w}catch(e){}},500)}
+function stopRoom(msg){stopping=true;tuneStop();vizOff();if(hls){try{hls.destroy()}catch(e){}hls=null}try{ra.pause();ra.removeAttribute("src");ra.load()}catch(e){}
  var was=cur;cur=null;showBack=was&&msg?msg:false;mark();setTimeout(function(){stopping=false},0)}
 function loadHls(cb){if(window.Hls)return cb();var sc=document.createElement("script");sc.src="vendor/hls.min.js";sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc)}
 function toEdge(max){try{if(hls)return;var r=ra.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-ra.currentTime>max){roomSeek=true;ra.currentTime=Math.max(0,e-2.5)}}}catch(x){roomSeek=false}}
@@ -580,8 +586,8 @@ function playRoom(id){var r=rooms[id];if(!r)return;
   if(nativeHls){ra.src=url;ra.play().then(function(){ok();toEdge(3)}).catch(failSame);return}
   loadHls(function(){if(cur!==id)return;
    if(!(window.Hls&&Hls.isSupported())){fail();return}
-   hls=new Hls({lowLatencyMode:false,liveSyncDurationCount:2,liveMaxLatencyDurationCount:4,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
-   hls.loadSource(url);hls.attachMedia(ra);
+   hls=new Hls({lowLatencyMode:false,liveSyncDuration:3,liveMaxLatencyDuration:8,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
+   hls.loadSource(url);hls.attachMedia(ra);tuneStart(hls);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(failSame)});
    hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)failSame()})})}
  startRoom()}
