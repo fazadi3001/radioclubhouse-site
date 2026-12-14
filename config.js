@@ -9,7 +9,7 @@ window.RC_CONFIG = {
   STREAMS: [
     { url: "", type: "mp3", label: "MP3 اصلی" },          /* PLACEHOLDER: fixed public HTTPS MP3 */
     { url: "", type: "mp3", label: "MP3 کم‌حجم ۶۴k" },     /* PLACEHOLDER: 64 kbps mirror */
-    { url: "https://clubhouse-mini.tail4a3417.ts.net/hls/master.m3u8", type: "hls", label: "HLS (خارج از ایران / VPN)" }
+    { url: "https://clubhouse-mini.tail4a3417.ts.net/hls-f2/master.m3u8", type: "hls", label: "HLS (خارج از ایران / VPN)" }
   ],
   /* now playing: {title} — existing radio.py /meta.json */
   META_URL: "https://clubhouse-mini.tail4a3417.ts.net/meta.json",
