@@ -208,6 +208,21 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
  .lrb.play .lrc,.lrb.load .lrc{width:60px;height:60px;font-size:1.25rem}
  .lrn{font-size:.68rem}
 }
+/* addradio 20261214: «افزودن رادیو» */
+.ar{margin:-6px 0 12px;text-align:center}
+.ar-btn{border:1px dashed rgba(52,211,153,.6);background:rgba(0,0,0,.22);color:var(--text);font:inherit;font-size:.78rem;font-weight:700;border-radius:999px;padding:6px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ar-btn[aria-expanded=true]{border-style:solid;color:var(--green)}
+.ar-p{margin:8px 4px 0;padding:8px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(139,92,246,.35);text-align:right}
+.ar-h{font-size:.72rem;color:#d6ccff;margin:0 2px 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ar-i{display:flex;align-items:center;gap:8px;padding:7px 4px;border-top:1px solid rgba(255,255,255,.07)}
+.ar-i:first-child{border-top:0}
+.ar-t{flex:1;min-width:0;font-size:.76rem;line-height:1.45}
+.ar-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-t .ar-d{display:block;color:var(--muted);font-size:.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-s{font-style:normal;font-weight:400;font-size:.62rem;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.1);margin-inline-start:6px}
+.ar-a{flex:0 0 auto;border:0;border-radius:9px;padding:6px 10px;font:inherit;font-size:.72rem;font-weight:700;color:#fff;background:linear-gradient(135deg,#10b981,#059669);cursor:pointer}
+.ar-a[disabled]{opacity:.45;cursor:default}
+.ar-m{font-size:.74rem;color:#fde68a;margin:6px 2px 0}
 </style>
 </head>
 <body>
@@ -217,6 +232,14 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <div class="lr-h"><i></i> اتاق‌های زنده</div>
     <div class="lr-row" id="lrRow" role="list"></div>
     <div class="lrnow" id="lrNow" hidden aria-live="polite"></div>
+  </div>
+  <div class="ar" id="addRadio" hidden data-rc-build="rc-addradio-v1">
+    <button type="button" class="ar-btn" id="arBtn" aria-expanded="false" aria-controls="arPanel">➕ افزودن رادیو</button>
+    <div class="ar-p" id="arPanel" hidden>
+      <div class="ar-h"><span>رادیوهای زنده‌ای که در بالا نیستند</span><span id="arFree"></span></div>
+      <div id="arList" role="list"></div>
+      <div class="ar-m" id="arMsg" hidden aria-live="polite"></div>
+    </div>
   </div>
   <audio id="roomAudio" preload="none" playsinline crossorigin="anonymous"></audio>
   <div class="hrow">
@@ -612,15 +635,67 @@ function remove(id){var r=rooms[id];delete rooms[id];if(hoverId===id)hoverId=nul
  var b=r.btn,done=false;function gone(){if(done)return;done=true;if(b.parentNode)b.parentNode.removeChild(b);vis()}
  b.classList.add("out");b.addEventListener("animationend",gone);setTimeout(gone,600)}
 function vis(){box.hidden=!row.children.length;if(box.hidden&&showBack){showBack=false;drawNow()}}
-function apply(list){var seen={},n=0;
- (Array.isArray(list)?list:[]).forEach(function(x){if(n>=MAX_ROOMS)return;if(!x||typeof x.id!=="string"||!/^[A-Za-z0-9_-]{6,40}$/.test(x.id)||typeof x.url!=="string"||!/^\/rooms\/[A-Za-z0-9_-]+\/index\.m3u8$/.test(x.url))return;
+/* addradio 20261214: rooms past the 6 circles go to «افزودن رادیو»; a viewer's own picks (pins, this tab only) move to the front for that viewer */
+var pins=[],overflow=[],lastList=[];try{pins=JSON.parse(sessionStorage.getItem("rc_pins")||"[]").filter(function(s){return typeof s==="string"&&/^[A-Za-z0-9_-]{6,40}$/.test(s)}).slice(0,3)}catch(e){pins=[]}
+function reorder(l){if(!pins.length)return l;var ids={};l.forEach(function(x){if(x&&x.id)ids[x.id]=1});var np=pins.filter(function(p){return ids[p]});if(np.length!==pins.length){pins=np;try{sessionStorage.setItem("rc_pins",JSON.stringify(pins))}catch(e){}}if(!pins.length)return l;var a=[],b=[],m=[];l.forEach(function(x){if(x&&x.id==="mavara")m.push(x);else if(x&&pins.indexOf(x.id)>=0)a.push(x);else b.push(x)});a.sort(function(x,y){return pins.indexOf(x.id)-pins.indexOf(y.id)});return m.concat(a,b)}
+function apply(list){var seen={},n=0;lastList=Array.isArray(list)?list:[];overflow=[];list=reorder(lastList);
+ (Array.isArray(list)?list:[]).forEach(function(x){if(!x||typeof x.id!=="string"||!/^[A-Za-z0-9_-]{6,40}$/.test(x.id)||typeof x.url!=="string"||!/^\/rooms\/[A-Za-z0-9_-]+\/index\.m3u8$/.test(x.url))return;
   var d={id:x.id,url:x.url,title:clean(x.title,140),club:clean(x.club,60),speakers:(Array.isArray(x.speakers)?x.speakers:[]).slice(0,12).map(function(s){return clean(s,40)}).filter(Boolean)};
-  if(isMine(d))return;n++;seen[d.id]=1;if(rooms[d.id])upd(rooms[d.id],d);else add(d)});
+  if(isMine(d))return;if(n>=MAX_ROOMS){overflow.push(d);return}n++;seen[d.id]=1;if(rooms[d.id])upd(rooms[d.id],d);else add(d)});
  for(var id in rooms)if(!seen[id]&&!rooms[id].btn.classList.contains("out"))remove(id);
  vis();drawNow()}
 function poll(){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},8000);
  fetch(BASE+"/rooms/live.json",{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})
  .then(apply).catch(function(){clearTimeout(t)}).then(function(){setTimeout(poll,document.hidden&&!cur?POLL*3:POLL)})}
+/* addradio 20261214: «افزودن رادیو» — live rooms that are not in the circles (only from the server's own list:
+   Clubhouse rooms via kichimige, or YouTube lives). Adding pins it as a live circle (cap 5 + ماوراء) and plays it. */
+(function(){
+var AR=BASE+"/addradio",arBox=$("addRadio"),arBtn=$("arBtn"),arPanel=$("arPanel"),arList=$("arList"),arMsg=$("arMsg"),arFree=$("arFree");
+if(!arBox||!arBtn)return;
+var want=null,wantT=0,loadT=0;
+function say(t){arMsg.textContent=t||"";arMsg.hidden=!t}
+function load(){clearTimeout(loadT);if(arPanel.hidden)return;
+ fetch(AR+"/list",{cache:"no-store"}).then(function(r){return r.json()})
+ .then(function(j){render(j);loadT=setTimeout(load,j&&j.partial?8000:30000)})
+ .catch(function(){arList.textContent="";say("فهرست الان در دسترس نیست");loadT=setTimeout(load,30000)})}
+function row1(title,sub,src,label,dis,fn){var it=el("div","ar-i");it.setAttribute("role","listitem");
+ var t=el("div","ar-t"),b=el("b",null,title||"رادیو");b.appendChild(el("i","ar-s",src));t.appendChild(b);
+ if(sub)t.appendChild(el("span","ar-d",sub));
+ var a=el("button","ar-a",label);a.type="button";a.disabled=!!dis;a.addEventListener("click",function(){fn(a)});
+ it.appendChild(t);it.appendChild(a);arList.appendChild(it)}
+function local(){var n=0;overflow.forEach(function(d){if(rooms[d.id])return;n++;
+  row1(d.club||d.title,d.club&&d.title?d.title:"","آماده","افزودن و پخش",false,function(){pin(d.id)})});return n}
+function pin(id){pins=[id].concat(pins.filter(function(x){return x!==id})).slice(0,3);try{sessionStorage.setItem("rc_pins",JSON.stringify(pins))}catch(e){}
+ apply(lastList);say("");arPanel.hidden=true;arBtn.setAttribute("aria-expanded","false");clearTimeout(loadT);if(rooms[id]&&cur!==id)playRoom(id)}
+function render(j){arList.textContent="";arFree.textContent="";var nl=local();
+ if(!j||!j.ok){say(nl?"":"فهرست الان در دسترس نیست");return}
+ if(j.enabled===false){say(nl?"":"این بخش موقتاً خاموش است");return}
+ var free=j.free|0;arFree.textContent="جای خالی: "+free+" از "+(j.cap|0);
+ var items=(Array.isArray(j.items)?j.items:[]).filter(function(x){return x&&typeof x.key==="string"&&/^(ar|yt)-[A-Za-z0-9_-]{6,40}$/.test(x.key)&&!rooms[x.key]&&!overflow.some(function(d){return d.id===x.key})});
+ if(!items.length){say(nl?"":(j.partial?"در حال گرفتن فهرست…":"الان رادیوی زنده دیگری نیست"));return}
+ say(free>0?"":"برای رادیوهای پایین جای خالی نیست؛ وقتی جایی خالی شد می‌توانید اضافه کنید");
+ items.slice(0,40).forEach(function(x){
+  row1(clean(x.club,60)||clean(x.title,80),x.club&&x.title?clean(x.title,140):"",x.src==="youtube"?"یوتیوب":"کلاب‌هاوس","افزودن و پخش",free<=0,function(a){add(x.key,a)})})}
+function add(key,btn){if(btn)btn.disabled=true;say("در حال افزودن…");
+ if(!nativeHls){vizSetup();if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}}
+ fetch(AR+"/add",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"key="+encodeURIComponent(key),cache:"no-store"})
+ .then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.ok||typeof j.id!=="string"){say((j&&j.msg)||"افزودن نشد");if(btn)btn.disabled=false;return}
+  want=j.id;wantT=Date.now();say(key.indexOf("yt-")===0?"اضافه شد؛ اتصال به یوتیوب تا 1 دقیقه طول می‌کشد…":"اضافه شد؛ چند ثانیه صبر کنید…");fast()})
+ .catch(function(){say("افزودن نشد");if(btn)btn.disabled=false})}
+function fast(){if(!want)return;if(rooms[want])return ready();
+ if(Date.now()-wantT>120000){say("این رادیو هنوز آماده نشد؛ کمی بعد دوباره امتحان کنید");want=null;return}
+ fetch(BASE+"/rooms/live.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(l){if(l)apply(l)}).catch(function(){})
+ .then(function(){if(!want)return;if(rooms[want])ready();else setTimeout(fast,4000)})}
+function ready(){var id=want;want=null;if(!rooms[id])return;say("");arPanel.hidden=true;arBtn.setAttribute("aria-expanded","false");clearTimeout(loadT);
+ if(nativeHls&&cur!==id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow();return}
+ if(cur!==id)playRoom(id)}
+arBtn.addEventListener("click",function(){var open=arPanel.hidden;arPanel.hidden=!open;arBtn.setAttribute("aria-expanded",open?"true":"false");
+ if(open){arList.textContent="";say("در حال گرفتن فهرست…");load()}else clearTimeout(loadT)});
+function keep(){if(cur&&/^(ar|yt)-/.test(cur)&&!ra.paused)fetch(AR+"/keep?id="+encodeURIComponent(cur),{cache:"no-store"}).catch(function(){})}
+setInterval(keep,60000);ra.addEventListener("playing",keep);
+arBox.hidden=false;
+})();
 poll();
 })();
 </script>
