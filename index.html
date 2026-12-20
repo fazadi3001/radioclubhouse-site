@@ -415,20 +415,20 @@ function tryIdx(i,tryN){tryN=tryN||0;var L=streams();function failSame(){if(tryN
  var s=L[i];setSt("در حال اتصال…");if(hls){try{hls.destroy()}catch(e){}hls=null}
  if(s.type==="mp3"){audio.onerror=function(){failSame()};audio.src=s.url;audio.play().then(function(){ok(s)}).catch(failSame);return}
  function start(){
-  if(audio.canPlayType("application/vnd.apple.mpegurl")){audio.src=s.url;audio.play().then(function(){ok(s);toEdge(3)}).catch(failSame)}
-  else if(window.Hls&&Hls.isSupported()){hls=new Hls({lowLatencyMode:false,liveSyncDurationCount:2,liveMaxLatencyDurationCount:4,maxLiveSyncPlaybackRate:1.15,maxBufferLength:20,backBufferLength:10});hls.loadSource(s.url);hls.attachMedia(audio);
+  if(audio.canPlayType("application/vnd.apple.mpegurl")){audio.src=s.url;audio.play().then(function(){ok(s);toEdge(6)}).catch(failSame)}
+  else if(window.Hls&&Hls.isSupported()){hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1.15,maxBufferLength:20,backBufferLength:10});hls.loadSource(s.url);hls.attachMedia(audio);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){audio.play().then(function(){ok(s)}).catch(failSame)});
    hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)failSame()})}
   else tryIdx(i+1)}
  if(window.Hls||audio.canPlayType("application/vnd.apple.mpegurl")){start();return}
  if(loadingHls)return;loadingHls=true;var sc=document.createElement("script");sc.src="vendor/hls.min.js";
  sc.onload=function(){loadingHls=false;start()};sc.onerror=function(){loadingHls=false;tryIdx(i+1)};document.head.appendChild(sc)}
-/* keep native HLS (iPhone/Safari) close to live edge */
+/* keep native HLS (iPhone/Safari) ~6s behind live edge */
 var userStop=false,edgeSeek=false;
-function toEdge(max){try{if(hls)return;var r=audio.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-audio.currentTime>max){edgeSeek=true;audio.currentTime=Math.max(0,e-2.5)}}}catch(x){edgeSeek=false}}
-audio.addEventListener("loadedmetadata",function(){toEdge(3)});
+function toEdge(max){try{if(hls)return;var r=audio.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-audio.currentTime>max){edgeSeek=true;audio.currentTime=Math.max(0,e-6)}}}catch(x){edgeSeek=false}}
+audio.addEventListener("loadedmetadata",function(){toEdge(6)});
 audio.addEventListener("seeked",function(){if(!edgeSeek)return;edgeSeek=false;if(playing&&!userStop&&audio.paused)audio.play().catch(function(){})});
-setInterval(function(){if(playing&&!audio.paused)toEdge(8)},10000);
+setInterval(function(){if(playing&&!audio.paused)toEdge(10)},10000);
 $("playBtn").addEventListener("click",function(){if(playing){userStop=true;audio.pause();setOn(false);setSt("متوقف شد");return}userStop=false;tryIdx(0)});
 audio.addEventListener("pause",function(){if(userStop||edgeSeek)return;if(playing){audio.play().catch(function(){setOn(false);setSt("متوقف شد")})}});
 audio.addEventListener("play",function(){if(!userStop)setOn(true)});
@@ -593,16 +593,16 @@ function clearPreview(id){if(hoverId!==id)return;hoverId=null;drawNow()}
 function mark(){for(var id in rooms){var b=rooms[id].btn;b.classList.toggle("play",id===cur&&rooms[id].state==="");b.classList.toggle("load",id===cur&&rooms[id].state!=="");
  b.querySelector(".lri").textContent=id===cur?(rooms[id].state===""?"❚❚":"…"):"▶";b.setAttribute("aria-pressed",id===cur?"true":"false")}drawNow()}
 var stopping=false,roomSeek=false,roomTries=0;
-/* low-latency tuning for room audio (single-level HLS): 3 s live-sync target + gentle 1.06x catch-up only while the buffer is healthy (>2.2 s) and there was no stall in the last 30 s */
+/* live-sync tuning for room audio (single-level HLS): 6 s live-sync target + gentle 1.06x catch-up only while the buffer is healthy (>4.2 s) and there was no stall in the last 30 s */
 var tuneT=0,tuneW=null;
 function tuneStop(){if(tuneT){clearInterval(tuneT);tuneT=0}if(tuneW){ra.removeEventListener("waiting",tuneW);tuneW=null}try{ra.playbackRate=1}catch(e){}}
 function tuneStart(h){tuneStop();var last=0;tuneW=function(){if(ra.currentTime>3)last=Date.now()};ra.addEventListener("waiting",tuneW);
- tuneT=setInterval(function(){try{var r=ra.buffered,b=r.length?r.end(r.length-1)-ra.currentTime:0,l=h.latency,g=h.targetLatency,w=1;
-  if(!ra.paused&&l!=null&&g!=null&&Date.now()-last>30000&&b>2.2&&l>g+.4)w=1.06;if(ra.playbackRate!==w)ra.playbackRate=w}catch(e){}},500)}
+ tuneT=setInterval(function(){try{var r=ra.buffered,b=r.length?r.end(r.length-1)-ra.currentTime:0,l=h.latency,g=h.targetLatency!=null?h.targetLatency:6,w=1;
+  if(!ra.paused&&l!=null&&Date.now()-last>30000&&b>4.2&&l>g+.4)w=1.06;if(ra.playbackRate!==w)ra.playbackRate=w}catch(e){}},500)}
 function stopRoom(msg){stopping=true;tuneStop();vizOff();if(hls){try{hls.destroy()}catch(e){}hls=null}try{ra.pause();ra.removeAttribute("src");ra.load()}catch(e){}
  var was=cur;cur=null;showBack=was&&msg?msg:false;mark();setTimeout(function(){stopping=false},0)}
 function loadHls(cb){if(window.Hls)return cb();var sc=document.createElement("script");sc.src="vendor/hls.min.js";sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc)}
-function toEdge(max){try{if(hls)return;var r=ra.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-ra.currentTime>max){roomSeek=true;ra.currentTime=Math.max(0,e-2.5)}}}catch(x){roomSeek=false}}
+function toEdge(max){try{if(hls)return;var r=ra.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-ra.currentTime>max){roomSeek=true;ra.currentTime=Math.max(0,e-6)}}}catch(x){roomSeek=false}}
 /* audio-reactive green ring: Web Audio analyser on the room audio (hls.js/MSE path only;
    native-HLS on iPhone gets a gentle CSS pulse instead, because routing it through Web Audio can mute it) */
 var AC=null,AN=null,BUF=null,vizBtn=null,vizRaf=0,lvl=0;
@@ -624,17 +624,17 @@ function playRoom(id){var r=rooms[id];if(!r)return;
  function ok(){if(cur!==id)return;r.state="";mark();if(hls)vizOn(r.btn)}
  function failSame(){if(cur!==id)return;if(roomTries<2){roomTries++;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()}else fail()}
  function startRoom(){
-  if(nativeHls){ra.src=url;ra.play().then(function(){ok();toEdge(3)}).catch(failSame);return}
+  if(nativeHls){ra.src=url;ra.play().then(function(){ok();toEdge(6)}).catch(failSame);return}
   loadHls(function(){if(cur!==id)return;
    if(!(window.Hls&&Hls.isSupported())){fail();return}
-   hls=new Hls({lowLatencyMode:false,liveSyncDuration:3,liveMaxLatencyDuration:8,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
+   hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
    hls.loadSource(url);hls.attachMedia(ra);tuneStart(hls);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(failSame)});
    hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)failSame()})})}
  startRoom()}
-ra.addEventListener("loadedmetadata",function(){toEdge(3)});
+ra.addEventListener("loadedmetadata",function(){toEdge(6)});
 ra.addEventListener("seeked",function(){if(!roomSeek)return;roomSeek=false;if(cur&&!stopping&&ra.paused)ra.play().catch(function(){})});
-setInterval(function(){if(cur&&!ra.paused)toEdge(8)},10000);
+setInterval(function(){if(cur&&!ra.paused)toEdge(10)},10000);
 ra.addEventListener("pause",function(){if(stopping||roomSeek)return;if(cur&&rooms[cur]&&rooms[cur].state===""){ra.play().catch(function(){if(cur&&rooms[cur]){rooms[cur].state="قطع شد؛ دوباره بزن";mark()}})}});
 ra.addEventListener("play",function(){if(cur&&rooms[cur]&&rooms[cur].state){rooms[cur].state="";mark()}});
 if(main)main.addEventListener("play",function(){if(cur)stopRoom();showBack=false;drawNow()});
