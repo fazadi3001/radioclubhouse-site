@@ -100,6 +100,19 @@ background:linear-gradient(120deg,#fde047,#fb923c);border-radius:16px;padding:16
 .chat .tm{color:var(--muted);font-size:.68rem;margin-right:6px;direction:ltr;unicode-bidi:isolate}
 .chat li.me{background:rgba(139,92,246,.2)}
 .chat li.me .tm{color:var(--gold)}
+.chat a.chat-link{color:var(--cyan);text-decoration:underline;text-underline-offset:2px;word-break:break-all;direction:ltr;unicode-bidi:isolate}
+.chat a.chat-link:focus-visible,.chat .chat-ext:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.chat .chat-ext{display:inline-flex;align-items:center;justify-content:center;min-height:32px;margin:2px 4px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#241b45;color:var(--gold);font:inherit;font-size:.72rem;line-height:1.4;cursor:pointer;vertical-align:middle}
+.chat-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(6,4,16,.72)}
+.chat-sheet[hidden]{display:none!important}
+.chat-sheet-card{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.chat-sheet-card h3{margin:0 0 8px;font-size:1rem}
+.chat-sheet-url{margin:0 0 12px;padding:8px 10px;border-radius:12px;background:var(--card2);color:var(--cyan);font-size:.78rem;word-break:break-all;direction:ltr;unicode-bidi:isolate;text-align:left}
+.chat-sheet-actions{display:flex;flex-direction:column;gap:8px}
+.chat-sheet-actions a,.chat-sheet-actions button{display:block;width:100%;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.chat-sheet-main{color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.chat-sheet-copy,.chat-sheet-close{color:var(--text);background:#2a2350;font-weight:600}
+.chat-sheet-hint{margin:10px 0 0;color:var(--muted);font-size:.75rem;line-height:1.55}
 .empty{color:var(--muted);font-size:.82rem;padding:8px 0}
 .upd{color:var(--muted);font-size:.72rem;margin-top:8px}
 form.send{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -377,6 +390,18 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
   </nav>
 </footer>
 </div>
+<div class="chat-sheet" id="chatLinkSheet" hidden>
+  <div class="chat-sheet-card" role="dialog" aria-modal="true" aria-labelledby="chatLinkTitle">
+    <h3 id="chatLinkTitle">باز کردن لینک</h3>
+    <p class="chat-sheet-url" id="chatLinkUrl"></p>
+    <div class="chat-sheet-actions">
+      <a class="chat-sheet-main" id="chatLinkMain" target="_blank" rel="noopener noreferrer">باز کردن در مرورگر اصلی</a>
+      <button type="button" class="chat-sheet-copy" id="chatLinkCopy">کپی لینک</button>
+      <button type="button" class="chat-sheet-close" id="chatLinkClose">بستن</button>
+    </div>
+    <p class="chat-sheet-hint" id="chatLinkHint">اگر لینک داخل همین برنامه ماند، آن را کپی کنید و در مرورگر اصلی باز کنید. در تلگرام یا اینستاگرام از منوی ⋯ گزینه Open in browser را بزنید.</p>
+  </div>
+</div>
 
 <script src="config.js?v=23"></script>
 <script>
@@ -446,10 +471,47 @@ function renderStage(list){var ul=$("stage");ul.textContent="";
   var av=el("div","av",Array.from(n.trim())[0]||"?");av.style.background=color(n);li.appendChild(av);li.appendChild(document.createTextNode(n));
   if(p.role==="moderator"){var star=el("span","modstar","★");star.title="مدیر";star.setAttribute("aria-label","مدیر");av.appendChild(star)};ul.appendChild(li)});
  $("stageEmpty").style.display=ul.children.length?"none":"block"}
+function inAppBrowser(){var ua=navigator.userAgent||"";
+ if(/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Twitter|Line\/|WhatsApp|MicroMessenger|LinkedInApp|Snapchat|BytedanceWebview|musical_ly|TikTok|Clubhouse|Telegram|; wv\)/i.test(ua))return true;
+ if(/iPhone|iPad|iPod/i.test(ua)&&!/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua))return true;
+ return false}
+function chatHref(raw){var t=String(raw||"");if(/^www\./i.test(t)||/^(?:t\.me|telegram\.me)\//i.test(t))t="https://"+t;return safeUrl(t)}
+function trimChatUrl(raw){return String(raw||"").replace(/[.,;:!?؟،؛)\]\}»"'”]+$/g,"")}
+function mainBrowserHref(url){if(/Android/i.test(navigator.userAgent||"")&&inAppBrowser()){
+  var sch=/^http:\/\//i.test(url)?"http":"https";return "intent://"+url.replace(/^https?:\/\//i,"")+"#Intent;scheme="+sch+";action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end"}
+ return url}
+var chatLinkUrl="";
+function closeChatLink(){var sh=$("chatLinkSheet");if(sh)sh.hidden=true;chatLinkUrl=""}
+function showChatLink(url){url=safeUrl(url);if(!url)return;chatLinkUrl=url;
+ var sh=$("chatLinkSheet"),u=$("chatLinkUrl"),a=$("chatLinkMain");if(!sh||!u||!a)return;
+ u.textContent=url;a.href=mainBrowserHref(url);a.target="_blank";a.rel="noopener noreferrer";sh.hidden=false}
+function fillChatText(li,text){var s=clean(text,300),re=/(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|(?:t\.me|telegram\.me)\/[^\s<>"']+)/gi,last=0,m;
+ while((m=re.exec(s))){if(m.index>last)li.appendChild(document.createTextNode(s.slice(last,m.index)));
+  var raw=m[0],shown=trimChatUrl(raw),href=chatHref(shown);
+  if(href){var a=el("a","chat-link",shown);a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";li.appendChild(a);
+   var ext=el("button","chat-ext","مرورگر");ext.type="button";ext.setAttribute("aria-label","باز کردن در مرورگر اصلی");ext.setAttribute("data-href",href);li.appendChild(ext);
+   if(raw.length>shown.length)li.appendChild(document.createTextNode(raw.slice(shown.length)))}
+  else li.appendChild(document.createTextNode(raw));
+  last=m.index+raw.length}
+ if(last<s.length)li.appendChild(document.createTextNode(s.slice(last)));
+ if(!s)li.appendChild(document.createTextNode(""))}
 function renderChat(list){var ul=$("chat"),atEnd=ul.scrollHeight-ul.scrollTop-ul.clientHeight<40;ul.textContent="";
  (list||[]).slice(-80).forEach(function(m){if(!m||!m.text)return;var li=el("li",m._me?"me":"");li.appendChild(el("b",null,clean(m.name,40)));
-  li.appendChild(document.createTextNode(clean(m.text,300)));if(m.time||m._me)li.appendChild(el("span","tm",m._me?"در صف ارسال":clean(m.time,20)));ul.appendChild(li)});
+  fillChatText(li,m.text);if(m.time||m._me)li.appendChild(el("span","tm",m._me?"در صف ارسال":clean(m.time,20)));ul.appendChild(li)});
  $("chatEmpty").style.display=ul.children.length?"none":"block";if(atEnd)ul.scrollTop=ul.scrollHeight}
+(function(){var ul=$("chat"),sh=$("chatLinkSheet");if(!ul)return;
+ ul.addEventListener("click",function(e){var t=e.target;if(!t)return;
+  var ext=t.closest?t.closest(".chat-ext"):null;if(ext){e.preventDefault();showChatLink(ext.getAttribute("data-href"));return}
+  var a=t.closest?t.closest("a.chat-link"):null;if(!a)return;
+  if(inAppBrowser()){e.preventDefault();showChatLink(a.href)}});
+ if(sh){sh.addEventListener("click",function(e){if(e.target===sh)closeChatLink()});
+  $("chatLinkClose").addEventListener("click",closeChatLink);
+  $("chatLinkCopy").addEventListener("click",function(){var url=chatLinkUrl;if(!url)return;
+   function ok(){$("chatLinkCopy").textContent="کپی شد"}
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(ok).catch(function(){prompt("لینک را کپی کنید:",url)});
+   else prompt("لینک را کپی کنید:",url)});
+  $("chatLinkMain").addEventListener("click",function(){setTimeout(closeChatLink,400)});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sh&&!sh.hidden)closeChatLink()})}})();
 var NA="در حال حاضر اطلاعات زنده در دسترس نیست";
 function getT(url,ms){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},ms);
  return fetch(url,{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()},function(e){clearTimeout(t);throw e})}
