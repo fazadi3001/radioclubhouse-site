@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رادیو کلاب هاوس | Radio Clubhouse</title>
 <meta name="description" content="پخش زنده رادیو کلاب هاوس — سبک و سازگار با اینترنت ایران">
 <meta name="theme-color" content="#0a0716">
@@ -12,7 +12,9 @@
 <link rel="icon" href="assets/favicon.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,7 +25,8 @@
 --pink:#ff3d8b;--violet:#8b5cf6;--cyan:#22d3ee;--gold:#fbbf24;--green:#34d399;--red:#f87171}
 *{box-sizing:border-box}
 html{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;letter-spacing:0;line-height:1.65;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;letter-spacing:0;line-height:1.65;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
+body.mini-on{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 a{color:var(--cyan)}
 .w{width:min(1040px,94vw);margin:0 auto;padding:0 0 40px}
 /* hero */
@@ -254,6 +257,67 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .ar-tp{width:150px;height:150px;border-radius:50%;border:0;cursor:pointer;color:#fff;font-size:3.4rem;background:linear-gradient(135deg,#ec4899,#8b5cf6);box-shadow:0 0 40px rgba(236,72,153,.5);-webkit-tap-highlight-color:transparent}
 .ar-tn{font-size:1.05rem;font-weight:700;color:#fff;max-width:320px;line-height:1.6}
 .ar-tx{position:absolute;top:14px;left:14px;background:transparent;border:0;color:#cbd5e1;font-size:1.5rem;cursor:pointer;padding:6px 10px}
+/* player actions: share + next room */
+.pacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.pacts .ar-sh,.nxt{border:1px solid rgba(139,92,246,.55);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:.74rem;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nxt{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.12)}
+.lr-sh{display:inline-flex;align-items:center;justify-content:center;margin-top:3px;border:1px solid rgba(139,92,246,.45);background:rgba(0,0,0,.28);color:#d6ccff;font:inherit;font-size:.62rem;font-weight:700;border-radius:999px;padding:2px 7px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lrb .lr-sh{pointer-events:auto}
+/* news ticker */
+.nt{margin:0 0 12px;border-radius:16px;background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(255,61,139,.1));border:1px solid rgba(139,92,246,.35);overflow:hidden}
+.nt[hidden]{display:none!important}
+.nt-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:44px}
+.nt-k{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(248,113,113,.16);color:#fecaca;font-size:.72rem;font-weight:800;white-space:nowrap}
+.nt-k i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
+.nt-view{flex:1;min-width:0;overflow:hidden;position:relative;height:1.55em}
+.nt-line{display:flex;align-items:center;gap:6px;min-width:0;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:.82rem;text-align:right;cursor:pointer;padding:0}
+.nt-line span.tx{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#111;color:#fff;font-size:.68rem;font-weight:800;line-height:1}
+.nt-more{flex:0 0 auto;border:0;background:transparent;color:var(--cyan);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;padding:4px 2px}
+.nt-list{list-style:none;margin:0;padding:0 10px 10px;display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
+.nt-list[hidden]{display:none!important}
+.nt-list li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);font-size:.8rem;line-height:1.5}
+.nt-list button{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;text-align:right;cursor:pointer;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nt.paused .nt-line{opacity:.92}
+/* program / archives */
+.pg h2{justify-content:space-between}
+.pg-tog{border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--text);font:inherit;font-size:.72rem;font-weight:700;padding:4px 10px;cursor:pointer}
+.pg-sec{margin-top:10px}
+.pg-sec[hidden]{display:none!important}
+.pg-l{color:var(--muted);font-size:.74rem;margin:0 0 4px}
+.pg-now{font-weight:800;font-size:.95rem;line-height:1.45}
+.pg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pg-list li,.pg-list a{display:block;padding:8px 10px;border-radius:12px;background:var(--card2);color:var(--text);text-decoration:none;font-size:.84rem;line-height:1.45}
+.pg-list a{border-right:3px solid var(--red)}
+.pg-list .d{display:block;color:var(--muted);font-size:.7rem;margin-top:2px}
+.pg-all{display:inline-block;margin-top:8px;font-size:.8rem}
+/* sticky mini player */
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:35;transform:translateY(110%);transition:transform .28s ease;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(15,11,32,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(139,92,246,.4);box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+.mini.show{transform:translateY(0)}
+.mini[hidden]{display:none!important}
+.mini-in{width:min(1040px,100%);margin:0 auto;display:flex;align-items:center;gap:8px}
+.mini-meta{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;text-align:right;cursor:pointer;padding:2px 0}
+.mini-ch{display:block;font-size:.78rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-t{display:block;color:#d6ccff;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-btn{flex:0 0 auto;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:1rem;background:linear-gradient(145deg,var(--pink),var(--violet))}
+.mini-btn.mute,.mini-btn.next{width:auto;min-width:40px;border-radius:999px;padding:0 10px;font-size:.72rem;font-weight:800;background:#2a2350}
+.mini-btn.next{background:rgba(34,211,238,.16);color:var(--text);border:1px solid rgba(34,211,238,.35)}
+@media (max-width:420px){.mini-btn.next{padding:0 8px;font-size:.66rem}.nt-k{font-size:.66rem;padding:3px 7px}.nt-line{font-size:.76rem}}
+/* share / news sheets */
+.share-sheet,.news-sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(6,4,16,.72)}
+.share-sheet[hidden],.news-sheet[hidden]{display:none!important}
+.share-card,.news-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.share-card h3,.news-card h3{margin:0 0 8px;font-size:1rem}
+.share-url{margin:0 0 12px;padding:8px 10px;border-radius:12px;background:var(--card2);color:var(--cyan);font-size:.78rem;word-break:break-all;direction:ltr;unicode-bidi:isolate;text-align:left}
+.share-actions{display:flex;flex-direction:column;gap:8px}
+.share-actions a,.share-actions button{display:block;width:100%;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.share-main{color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink))}
+.share-tg{color:#fff;background:linear-gradient(135deg,#2AABEE,#229ED9)}
+.share-wa{color:#fff;background:linear-gradient(135deg,#25D366,#128C7E)}
+.share-copy,.share-close,.news-close{color:var(--text);background:#2a2350;font-weight:600}
+.news-card p{margin:0 0 12px;font-size:.9rem;line-height:1.7;white-space:pre-wrap}
+.rc-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241b45;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.82rem;z-index:50;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.rc-toast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -273,6 +337,16 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     </div>
   </div>
   <div class="ar-note" id="arNote" hidden aria-live="polite"></div>
+  <div class="nt" id="newsTicker" hidden aria-label="تازه‌های خبر">
+    <div class="nt-bar">
+      <span class="nt-k"><i></i> تازه‌های خبر</span>
+      <div class="nt-view" id="newsView">
+        <button type="button" class="nt-line" id="newsLine"><span class="tx" id="newsText"></span></button>
+      </div>
+      <button type="button" class="nt-more" id="newsMore" aria-expanded="false">فهرست</button>
+    </div>
+    <ul class="nt-list" id="newsList" hidden></ul>
+  </div>
   <audio id="roomAudio" preload="none" playsinline crossorigin="anonymous"></audio>
   <div class="hrow">
     <img class="logo" src="assets/logo.jpg" width="84" height="84" alt="Radio Clubhouse">
@@ -287,6 +361,10 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <div class="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
   </div>
   <div class="st" id="status">برای شنیدن «نبرد اندیشه ها»، دایره را بزن.</div>
+  <div class="pacts" id="pActs">
+    <button type="button" class="ar-sh" id="shareMainBtn">اشتراک‌گذاری</button>
+    <button type="button" class="nxt" id="nextRoomBtn">اتاق بعدی</button>
+  </div>
   <audio id="audio" preload="none" playsinline></audio>
 </header>
 
@@ -300,6 +378,30 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <div class="clock c1"><div class="city">تهران</div><div class="time" data-tz="Asia/Tehran">--:--</div></div>
     <div class="clock c2"><div class="city">لندن</div><div class="time" data-tz="Europe/London">--:--</div></div>
     <div class="clock c3"><div class="city">نیویورک</div><div class="time" data-tz="America/New_York">--:--</div></div>
+  </section>
+
+  <section class="card pg full" id="programCard" hidden aria-label="برنامه‌های رادیو ۲۴ و آرشیو نبرد">
+    <h2>📻 برنامه‌های رادیو ۲۴ و آرشیو نبرد <button type="button" class="pg-tog" id="pgToggle" aria-expanded="true" aria-controls="pgBody">بستن</button></h2>
+    <div id="pgBody">
+      <div class="pg-sec" id="pgNowWrap" hidden>
+        <p class="pg-l">رادیو ۲۴ · در حال پخش</p>
+        <div class="pg-now" id="pgNow"></div>
+      </div>
+      <div class="pg-sec" id="pgNextWrap" hidden>
+        <p class="pg-l">برنامهٔ بعدی</p>
+        <ul class="pg-list" id="pgNext"></ul>
+      </div>
+      <div class="pg-sec" id="pgRecentWrap" hidden>
+        <p class="pg-l">اخیراً پخش‌شده در رادیو ۲۴</p>
+        <ul class="pg-list" id="pgRecent"></ul>
+      </div>
+      <div class="pg-sec" id="pgArchWrap" hidden>
+        <p class="pg-l">آرشیو اخیر نبرد اندیشه ها</p>
+        <ul class="pg-list" id="pgArch"></ul>
+        <a class="pg-all" id="pgAll" target="_blank" rel="noopener noreferrer" hidden>مشاهده همه در یوتیوب</a>
+        <p class="note vpn" style="margin-top:8px">لینک‌ها به یوتیوب می‌روند؛ داخل ایران VPN لازم است.</p>
+      </div>
+    </div>
   </section>
 
   <section class="card room full" id="room" aria-label="اتاق زنده">
@@ -403,8 +505,40 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <p class="chat-sheet-hint" id="chatLinkHint">اگر لینک داخل همین برنامه ماند، آن را کپی کنید و در مرورگر اصلی باز کنید. در تلگرام یا اینستاگرام از منوی ⋯ گزینه Open in browser را بزنید.</p>
   </div>
 </div>
+<div class="share-sheet" id="shareSheet" hidden>
+  <div class="share-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <h3 id="shareTitle">اشتراک‌گذاری</h3>
+    <p class="share-url" id="shareUrl"></p>
+    <div class="share-actions">
+      <button type="button" class="share-main" id="shareNative" hidden>اشتراک‌گذاری</button>
+      <a class="share-tg" id="shareTg" target="_blank" rel="noopener noreferrer">تلگرام</a>
+      <a class="share-wa" id="shareWa" target="_blank" rel="noopener noreferrer">واتساپ</a>
+      <button type="button" class="share-copy" id="shareCopy">کپی لینک</button>
+      <button type="button" class="share-close" id="shareClose">بستن</button>
+    </div>
+  </div>
+</div>
+<div class="news-sheet" id="newsSheet" hidden>
+  <div class="news-card" role="dialog" aria-modal="true" aria-labelledby="newsSheetTitle">
+    <h3 id="newsSheetTitle">تازه‌های خبر</h3>
+    <p id="newsSheetText"></p>
+    <button type="button" class="news-close" id="newsSheetClose">بستن</button>
+  </div>
+</div>
+<div class="mini" id="miniPlayer" hidden>
+  <div class="mini-in">
+    <button type="button" class="mini-meta" id="miniMeta">
+      <span class="mini-ch" id="miniCh">نبرد اندیشه ها</span>
+      <span class="mini-t" id="miniTitle">Radio Clubhouse</span>
+    </button>
+    <button type="button" class="mini-btn" id="miniPlay" aria-label="پخش یا توقف">▶</button>
+    <button type="button" class="mini-btn mute" id="miniMute" aria-label="قطع یا وصل صدا">صدا</button>
+    <button type="button" class="mini-btn next" id="miniNext">اتاق بعدی</button>
+  </div>
+</div>
+<div class="rc-toast" id="rcToast" hidden></div>
 
-<script src="config.js?v=23"></script>
+<script src="config.js?v=24"></script>
 <script>
 (function(){
 "use strict";
@@ -431,36 +565,69 @@ if(cfg.TELEGRAM_URL&&safeUrl(cfg.TELEGRAM_URL)){var a=el("a",null,cfg.TELEGRAM_U
 
 /* player */
 var audio=$("audio"),hero=$("hero"),st=$("status"),playing=false,hls=null,loadingHls=false;
+var userStop=false,edgeSeek=false,reconN=0,reconT=0,streamIdx=0,lastTick=0,lastTickAt=0,recovering=false;
 function setSt(m,k){st.textContent=m||"";st.className="st"+(k?" "+k:"")}
-function setOn(on){playing=on;hero.classList.toggle("on",on);$("pIc").textContent=on?"❚❚":"▶";$("pTx").textContent="نبرد اندیشه ها"}
+function setOn(on){playing=on;hero.classList.toggle("on",on);$("pIc").textContent=on?"❚❚":"▶";$("pTx").textContent="نبرد اندیشه ها";if(window.rcOnPlayback)window.rcOnPlayback()}
 function streams(){return(cfg.STREAMS||[]).filter(function(s){return s&&s.url})}
-function ok(s){setOn(true);setSt("در حال پخش «نبرد اندیشه ها»")}
-function tryIdx(i,tryN){tryN=tryN||0;var L=streams();function failSame(){if(tryN<2)tryIdx(i,tryN+1);else tryIdx(i+1)}
+function pingPlay(){if(window.rcOnPlayback)window.rcOnPlayback()}
+function ok(s){reconN=0;recovering=false;setOn(true);setSt("در حال پخش «نبرد اندیشه ها»");lastTick=audio.currentTime||0;lastTickAt=Date.now();pingPlay()}
+function clearRecon(){if(reconT){clearTimeout(reconT);reconT=0}}
+function wantMain(){return playing&&!userStop}
+function scheduleMainRecon(){
+ if(userStop)return;
+ if(reconN>=5){recovering=false;setOn(false);setSt("پخش در دسترس نیست؛ اینترنت یا VPN را چک کن","err");pingPlay();return}
+ recovering=true;playing=true;hero.classList.add("on");
+ setSt("در حال اتصال مجدد...","warn");
+ var wait=Math.min(8000,700*Math.pow(2,reconN));reconN++;
+ clearRecon();
+ reconT=setTimeout(function(){reconT=0;if(userStop)return;tryIdx(streamIdx||0)},wait);
+ pingPlay()}
+function tryIdx(i,tryN){tryN=tryN||0;streamIdx=i;var L=streams();function failSame(){if(userStop)return;if(tryN<2)tryIdx(i,tryN+1);else if(i+1<L.length)tryIdx(i+1);else scheduleMainRecon()}
  if(!L.length){setSt("لینک پخش عمومی هنوز تنظیم نشده — از اتاق کلاب‌هاوس گوش کن","warn");return}
- if(i>=L.length){setOn(false);setSt("پخش در دسترس نیست؛ اینترنت یا VPN را چک کن","err");return}
- var s=L[i];setSt("در حال اتصال…");if(hls){try{hls.destroy()}catch(e){}hls=null}
+ if(i>=L.length){scheduleMainRecon();return}
+ var s=L[i];if(!recovering)setSt("در حال اتصال…");if(hls){try{hls.destroy()}catch(e){}hls=null}
  if(s.type==="mp3"){audio.onerror=function(){failSame()};audio.src=s.url;audio.play().then(function(){ok(s)}).catch(failSame);return}
  function start(){
   if(audio.canPlayType("application/vnd.apple.mpegurl")){audio.src=s.url;audio.play().then(function(){ok(s);toEdge(6)}).catch(failSame)}
   else if(window.Hls&&Hls.isSupported()){hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1.15,maxBufferLength:20,backBufferLength:10});hls.loadSource(s.url);hls.attachMedia(audio);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){audio.play().then(function(){ok(s)}).catch(failSame)});
-   hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)failSame()})}
+   hls.on(Hls.Events.ERROR,function(_,d){if(!d||!d.fatal)return;
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();setSt("در حال اتصال مجدد...","warn");return}catch(e){}}
+    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();setSt("در حال اتصال مجدد...","warn");return}catch(e){}}
+    failSame()})}
   else tryIdx(i+1)}
  if(window.Hls||audio.canPlayType("application/vnd.apple.mpegurl")){start();return}
  if(loadingHls)return;loadingHls=true;var sc=document.createElement("script");sc.src="vendor/hls.min.js";
  sc.onload=function(){loadingHls=false;start()};sc.onerror=function(){loadingHls=false;tryIdx(i+1)};document.head.appendChild(sc)}
 /* keep native HLS (iPhone/Safari) ~6s behind live edge */
-var userStop=false,edgeSeek=false;
 function toEdge(max){try{if(hls)return;var r=audio.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-audio.currentTime>max){edgeSeek=true;audio.currentTime=Math.max(0,e-6)}}}catch(x){edgeSeek=false}}
 audio.addEventListener("loadedmetadata",function(){toEdge(6)});
 audio.addEventListener("seeked",function(){if(!edgeSeek)return;edgeSeek=false;if(playing&&!userStop&&audio.paused)audio.play().catch(function(){})});
+audio.addEventListener("timeupdate",function(){lastTick=audio.currentTime;lastTickAt=Date.now()});
+var waitHint=0;
+audio.addEventListener("waiting",function(){if(!wantMain())return;clearTimeout(waitHint);waitHint=setTimeout(function(){if(wantMain()&&audio.readyState<3)setSt("در حال اتصال مجدد...","warn")},1600)});
+audio.addEventListener("playing",function(){clearTimeout(waitHint);if(!userStop){recovering=false;setOn(true);setSt("در حال پخش «نبرد اندیشه ها»")}});
+audio.addEventListener("stalled",function(){if(wantMain())scheduleMainRecon()});
+audio.addEventListener("error",function(){if(wantMain())scheduleMainRecon()});
 setInterval(function(){if(playing&&!audio.paused)toEdge(10)},10000);
-$("playBtn").addEventListener("click",function(){if(playing){userStop=true;audio.pause();setOn(false);setSt("متوقف شد");return}userStop=false;tryIdx(0)});
-audio.addEventListener("pause",function(){if(userStop||edgeSeek)return;if(playing){audio.play().catch(function(){setOn(false);setSt("متوقف شد")})}});
+setInterval(function(){if(!wantMain()||audio.paused||recovering)return;if(lastTickAt&&Date.now()-lastTickAt>14000&&Math.abs((audio.currentTime||0)-lastTick)<0.25)scheduleMainRecon()},4000);
+function pauseMain(){userStop=true;clearRecon();recovering=false;reconN=0;try{audio.pause()}catch(e){}setOn(false);setSt("متوقف شد");pingPlay()}
+function playMain(){userStop=false;clearRecon();if(playing&&audio.src){audio.play().then(function(){ok()}).catch(function(){tryIdx(0)});return}tryIdx(0)}
+$("playBtn").addEventListener("click",function(){if(playing&&!userStop){pauseMain();return}playMain()});
+audio.addEventListener("pause",function(){if(userStop||edgeSeek||recovering)return;if(playing){audio.play().catch(function(){if(!userStop)scheduleMainRecon();else{setOn(false);setSt("متوقف شد")}})}});
 audio.addEventListener("play",function(){if(!userStop)setOn(true)});
 /* JS-driven equalizer bars (works on iPhone even with Reduce Motion) */
 (function(){var W=document.querySelectorAll(".wave span"),ph=[0,1.7,3.1,.6,2.4,4,1.2],t0=Date.now(),was=false;setInterval(function(){if(!playing||audio.paused){if(was){for(var i=0;i<W.length;i++)W[i].style.height="";was=false}return}was=true;var t=(Date.now()-t0)/1000;for(var i=0;i<W.length;i++){var v=Math.abs(Math.sin(t*(2.6+i*.37)+ph[i]))*.7+Math.abs(Math.sin(t*1.3+i))*.3;W[i].style.height=Math.round(10+v*42)+"px"}},110)})();
-window.rcStopMain=function(){userStop=true;try{audio.pause()}catch(e){}setOn(false);setSt("")};
+window.rcStopMain=function(){userStop=true;clearRecon();recovering=false;try{audio.pause()}catch(e){}setOn(false);setSt("");pingPlay()};
+window.rcMain={
+ play:playMain,
+ pause:pauseMain,
+ stop:pauseMain,
+ playing:function(){return !!(playing&&!userStop&&!audio.paused)},
+ active:function(){return !!(playing&&!userStop)},
+ title:function(){var t=$("nowTitle");return(t&&t.textContent)||"نبرد اندیشه ها"},
+ audio:audio
+};
 
 
 /* live room */
@@ -531,7 +698,7 @@ function paintClubhouseCount(m){
  b.title="حاضران در اتاق کلاب‌هاوس";
  var t="🏠 "+enCount(n);if(b.textContent!==t)b.textContent=t}
 function meta(){if(!LIVE)return;getT(LIVE+"/meta.json",6000).then(function(m){
-  if(m&&m.title)$("nowTitle").textContent=clean(m.title,120);
+  if(m&&m.title){$("nowTitle").textContent=clean(m.title,120);if(window.rcOnPlayback)window.rcOnPlayback()}
   var st=(m&&m.stage)||[];renderStage(st.map(function(p){return{name:p&&p.name,role:p&&p.mod?"moderator":"speaker",speaking:p&&p.speaking}}));
   if(!st.length)$("stageEmpty").textContent="فعلاً کسی روی استیج نیست";
   paintClubhouseCount(m);
@@ -667,15 +834,16 @@ function previewRoom(id){if(!rooms[id])return;hoverId=id;drawNow()}
 function clearPreview(id){if(hoverId!==id)return;hoverId=null;drawNow()}
 function mark(){for(var id in rooms){var b=rooms[id].btn;b.classList.toggle("play",id===cur&&rooms[id].state==="");b.classList.toggle("load",id===cur&&rooms[id].state!=="");
  b.querySelector(".lri").textContent=id===cur?(rooms[id].state===""?"❚❚":"…"):"▶";b.setAttribute("aria-pressed",id===cur?"true":"false")}drawNow()}
-var stopping=false,roomSeek=false,roomTries=0;
+var stopping=false,roomSeek=false,roomTries=0,roomReconN=0,roomReconT=0,roomLastTick=0,roomLastTickAt=0,roomRecovering=false,roomUserStop=false;
 /* live-sync tuning for room audio (single-level HLS): 6 s live-sync target + gentle 1.06x catch-up only while the buffer is healthy (>4.2 s) and there was no stall in the last 30 s */
 var tuneT=0,tuneW=null;
 function tuneStop(){if(tuneT){clearInterval(tuneT);tuneT=0}if(tuneW){ra.removeEventListener("waiting",tuneW);tuneW=null}try{ra.playbackRate=1}catch(e){}}
 function tuneStart(h){tuneStop();var last=0;tuneW=function(){if(ra.currentTime>3)last=Date.now()};ra.addEventListener("waiting",tuneW);
  tuneT=setInterval(function(){try{var r=ra.buffered,b=r.length?r.end(r.length-1)-ra.currentTime:0,l=h.latency,g=h.targetLatency!=null?h.targetLatency:6,w=1;
   if(!ra.paused&&l!=null&&Date.now()-last>30000&&b>4.2&&l>g+.4)w=1.06;if(ra.playbackRate!==w)ra.playbackRate=w}catch(e){}},500)}
-function stopRoom(msg){stopping=true;tuneStop();vizOff();if(hls){try{hls.destroy()}catch(e){}hls=null}try{ra.pause();ra.removeAttribute("src");ra.load()}catch(e){}
- var was=cur;cur=null;showBack=was&&msg?msg:false;mark();setTimeout(function(){stopping=false},0)}
+function clearRoomRecon(){if(roomReconT){clearTimeout(roomReconT);roomReconT=0}}
+function stopRoom(msg){stopping=true;roomUserStop=true;clearRoomRecon();roomRecovering=false;roomReconN=0;tuneStop();vizOff();if(hls){try{hls.destroy()}catch(e){}hls=null}try{ra.pause();ra.removeAttribute("src");ra.load()}catch(e){}
+ var was=cur;cur=null;showBack=was&&msg?msg:false;mark();setTimeout(function(){stopping=false},0);if(window.rcOnPlayback)window.rcOnPlayback()}
 function loadHls(cb){if(window.Hls)return cb();var sc=document.createElement("script");sc.src="vendor/hls.min.js";sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc)}
 function toEdge(max){try{if(hls)return;var r=ra.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-ra.currentTime>max){roomSeek=true;ra.currentTime=Math.max(0,e-6)}}}catch(x){roomSeek=false}}
 /* audio-reactive green ring: Web Audio analyser on the room audio (hls.js/MSE path only;
@@ -692,38 +860,59 @@ var nativeHls=!!ra.canPlayType("application/vnd.apple.mpegurl")&&!window.MediaSo
 function playRoom(id){var r=rooms[id];if(!r)return;
  if(!nativeHls&&cur!==id){vizSetup();if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}}
  if(cur===id){stopRoom();return}
- stopRoom();showBack=false;stopping=false;cur=id;roomTries=0;r.state="در حال اتصال…";mark();
+ stopRoom();showBack=false;stopping=false;roomUserStop=false;cur=id;roomTries=0;roomReconN=0;roomRecovering=false;r.state="در حال اتصال…";mark();
  if(window.rcStopMain)window.rcStopMain();else if(main&&!main.paused){try{main.pause()}catch(e){}}
  var url=BASE+r.d.url;
  function fail(){if(cur!==id)return;stopRoom("پخش این اتاق الان در دسترس نیست");}
- function ok(){if(cur!==id)return;r.state="";mark();if(hls)vizOn(r.btn)}
- function failSame(){if(cur!==id)return;if(roomTries<2){roomTries++;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()}else fail()}
+ function ok(){if(cur!==id)return;roomReconN=0;roomRecovering=false;r.state="";mark();roomLastTick=ra.currentTime||0;roomLastTickAt=Date.now();if(hls)vizOn(r.btn);if(window.rcOnPlayback)window.rcOnPlayback()}
+ function scheduleRoomRecon(){if(cur!==id||roomUserStop||stopping)return;
+  if(roomReconN>=5){fail();return}
+  roomRecovering=true;r.state="در حال اتصال مجدد...";mark();
+  var wait=Math.min(8000,700*Math.pow(2,roomReconN));roomReconN++;
+  clearRoomRecon();
+  roomReconT=setTimeout(function(){roomReconT=0;if(cur!==id||roomUserStop)return;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()},wait)}
+ function failSame(){if(cur!==id||roomUserStop)return;if(roomTries<2){roomTries++;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()}else scheduleRoomRecon()}
  function startRoom(){
+  if(cur!==id||roomUserStop)return;
   if(nativeHls){ra.src=url;ra.play().then(function(){ok();toEdge(6)}).catch(failSame);return}
-  loadHls(function(){if(cur!==id)return;
+  loadHls(function(){if(cur!==id||roomUserStop)return;
    if(!(window.Hls&&Hls.isSupported())){fail();return}
    hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
    hls.loadSource(url);hls.attachMedia(ra);tuneStart(hls);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(failSame)});
-   hls.on(Hls.Events.ERROR,function(_,d){if(d&&d.fatal)failSame()})})}
- startRoom()}
+   hls.on(Hls.Events.ERROR,function(_,d){if(!d||!d.fatal)return;
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();r.state="در حال اتصال مجدد...";mark();return}catch(e){}}
+    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();r.state="در حال اتصال مجدد...";mark();return}catch(e){}}
+    failSame()})})}
+ startRoom();if(window.rcOnPlayback)window.rcOnPlayback()}
 ra.addEventListener("loadedmetadata",function(){toEdge(6)});
-ra.addEventListener("seeked",function(){if(!roomSeek)return;roomSeek=false;if(cur&&!stopping&&ra.paused)ra.play().catch(function(){})});
+ra.addEventListener("seeked",function(){if(!roomSeek)return;roomSeek=false;if(cur&&!stopping&&!roomUserStop&&ra.paused)ra.play().catch(function(){})});
+ra.addEventListener("timeupdate",function(){roomLastTick=ra.currentTime;roomLastTickAt=Date.now()});
+var roomWaitHint=0;
+ra.addEventListener("waiting",function(){if(!(cur&&rooms[cur]&&!roomUserStop))return;clearTimeout(roomWaitHint);roomWaitHint=setTimeout(function(){if(cur&&rooms[cur]&&!roomUserStop&&ra.readyState<3){rooms[cur].state="در حال اتصال مجدد...";mark()}},1600)});
+ra.addEventListener("playing",function(){clearTimeout(roomWaitHint);if(cur&&rooms[cur]&&!roomUserStop){roomRecovering=false;rooms[cur].state="";mark()}});
+ra.addEventListener("stalled",function(){if(cur&&!roomUserStop&&!stopping){if(rooms[cur]){rooms[cur].state="در حال اتصال مجدد...";mark()}}});
+ra.addEventListener("error",function(){if(cur&&!roomUserStop&&!stopping&&rooms[cur]){rooms[cur].state="در حال اتصال مجدد...";mark()}});
 setInterval(function(){if(cur&&!ra.paused)toEdge(10)},10000);
-ra.addEventListener("pause",function(){if(stopping||roomSeek)return;if(cur&&rooms[cur]&&rooms[cur].state===""){ra.play().catch(function(){if(cur&&rooms[cur]){rooms[cur].state="قطع شد؛ دوباره بزن";mark()}})}});
-ra.addEventListener("play",function(){if(cur&&rooms[cur]&&rooms[cur].state){rooms[cur].state="";mark()}});
+setInterval(function(){if(!cur||roomUserStop||stopping||ra.paused||roomRecovering)return;if(roomLastTickAt&&Date.now()-roomLastTickAt>14000&&Math.abs((ra.currentTime||0)-roomLastTick)<0.25){if(rooms[cur]){rooms[cur].state="در حال اتصال مجدد...";mark()}try{ra.play()}catch(e){}}},4000);
+ra.addEventListener("pause",function(){if(stopping||roomSeek||roomUserStop||roomRecovering)return;if(cur&&rooms[cur]&&rooms[cur].state===""){ra.play().catch(function(){if(cur&&rooms[cur]){rooms[cur].state="قطع شد؛ دوباره بزن";mark()}})}});
+ra.addEventListener("play",function(){if(cur&&rooms[cur]&&rooms[cur].state){rooms[cur].state="";mark()}if(window.rcOnPlayback)window.rcOnPlayback()});
 if(main)main.addEventListener("play",function(){if(cur)stopRoom();showBack=false;drawNow()});
-function add(d){var b=el("button","lrb");b.type="button";b.setAttribute("role","listitem");
+function add(d){var b=el("div","lrb");b.setAttribute("role","listitem");b.tabIndex=0;
  var c=el("span","lrc");c.style.background="linear-gradient(145deg,"+color(d.club||d.title||"اتاق زنده")+",#1a1040)";
  var g=el("span","lrl");paintGlyph(g,initial(d));c.appendChild(g);c.appendChild(el("span","lri","▶"));
- b.appendChild(c);b.appendChild(el("span","lrn",label(d)));b.title=(d.club?d.club+" — ":"")+d.title;
- b.addEventListener("click",function(){playRoom(d.id)});
+ b.appendChild(c);b.appendChild(el("span","lrn",label(d)));
+ var sh=el("button","lr-sh","اشتراک");sh.type="button";sh.setAttribute("aria-label","اشتراک‌گذاری "+label(d));
+ sh.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.rcShareRoom)window.rcShareRoom(d.id,d.club||d.title,sh)});
+ b.appendChild(sh);b.title=(d.club?d.club+" — ":"")+d.title;
+ b.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest(".lr-sh"))return;playRoom(d.id)});
+ b.addEventListener("keydown",function(e){if(e.target&&e.target.closest&&e.target.closest(".lr-sh"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();playRoom(d.id)}});
  b.addEventListener("mouseenter",function(){previewRoom(d.id)});
  b.addEventListener("mouseleave",function(){clearPreview(d.id)});
  b.addEventListener("focus",function(){previewRoom(d.id)});
  b.addEventListener("blur",function(){clearPreview(d.id)});
  row.appendChild(b);rooms[d.id]={d:d,btn:b,state:""};}
-function upd(r,d){r.d=d;var b=r.btn;b.querySelector(".lrn").textContent=label(d);paintGlyph(b.querySelector(".lrl"),initial(d));var old=b.querySelector(".lrt");if(old&&old.parentNode)old.parentNode.removeChild(old);b.title=(d.club?d.club+" — ":"")+d.title}
+function upd(r,d){r.d=d;var b=r.btn;b.querySelector(".lrn").textContent=label(d);paintGlyph(b.querySelector(".lrl"),initial(d));var old=b.querySelector(".lrt");if(old&&old.parentNode)old.parentNode.removeChild(old);var sh=b.querySelector(".lr-sh");if(sh)sh.setAttribute("aria-label","اشتراک‌گذاری "+label(d));b.title=(d.club?d.club+" — ":"")+d.title;if(window.rcOnPlayback)window.rcOnPlayback()}
 function remove(id){var r=rooms[id];delete rooms[id];if(hoverId===id)hoverId=null;if(cur===id){cur=id;stopRoom("این اتاق تمام شد")}
  var b=r.btn,done=false;function gone(){if(done)return;done=true;if(b.parentNode)b.parentNode.removeChild(b);vis()}
  b.classList.add("out");b.addEventListener("animationend",gone);setTimeout(gone,600)}
@@ -822,29 +1011,53 @@ ra.addEventListener("playing",hbSoon);ra.addEventListener("pause",hbSoon);
 if(main){main.addEventListener("play",hbSoon);main.addEventListener("pause",hbSoon);["play","pause","playing"].forEach(function(e){main.addEventListener(e,function(){setTimeout(ui,50)})})}
 /* share / copy link */
 function keyOfId(id){return id.indexOf("ar-")===0?id.slice(3):id}
-function linkFor(k){return location.origin+location.pathname+"#"+k}
-function flash(b,t){var o=b.getAttribute("data-o")||b.textContent;b.setAttribute("data-o",o);b.textContent=t;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=o},1800)}
+function linkFor(k){var path=location.pathname||"/";if(/index\.html$/i.test(path))path=path.replace(/index\.html$/i,"");if(path.slice(-1)!=="/")path+="/";return location.origin+path+"?room="+encodeURIComponent(k)}
+function flash(b,t){if(!b)return;var o=b.getAttribute("data-o")||b.textContent;b.setAttribute("data-o",o);b.textContent=t;clearTimeout(b._t);b._t=setTimeout(function(){b.textContent=o},1800)}
+function toast(t){var n=$("rcToast");if(!n)return;n.hidden=false;n.textContent=t||"";n.classList.add("show");clearTimeout(n._t);n._t=setTimeout(function(){n.classList.remove("show");n.hidden=true},1800)}
 function copyText(t,done,fail){
  function fb(){try{var ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(ta);ta.select();var ok=document.execCommand("copy");document.body.removeChild(ta);ok?done():fail()}catch(e){fail()}}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,fb)}else fb()}
+var shareState={k:"",title:"",url:""};
+function closeShare(){var sh=$("shareSheet");if(sh)sh.hidden=true}
+function openShareSheet(k,title){var u=linkFor(k),sh=$("shareSheet");shareState={k:k,title:title||"رادیو کلاب هاوس",url:u};
+ if(!sh){copyText(u,function(){toast("لینک کپی شد")},function(){prompt("لینک را کپی کنید:",u)});return}
+ $("shareTitle").textContent="اشتراک‌گذاری «"+clean(title||"رادیو کلاب هاوس",60)+"»";
+ $("shareUrl").textContent=u;
+ var tg=$("shareTg"),wa=$("shareWa"),nat=$("shareNative");
+ var text=encodeURIComponent((title||"رادیو کلاب هاوس")+" — رادیو کلاب هاوس");
+ tg.href="https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+text;
+ wa.href="https://wa.me/?text="+encodeURIComponent((title||"رادیو کلاب هاوس")+" "+u);
+ if(nat)nat.hidden=!navigator.share;
+ sh.hidden=false}
 function doShare(k,title,btn){var u=linkFor(k),mob=/Android|iPhone|iPad|iPod/.test(navigator.userAgent||"");
- if(mob&&navigator.share){navigator.share({title:title||"رادیو کلاب هاوس",url:u}).catch(function(){})}
- else copyText(u,function(){flash(btn,"✓ لینک کپی شد")},function(){flash(btn,u)})}
+ var payload={title:title||"رادیو کلاب هاوس",text:"گوش دادن زنده به «"+(title||"رادیو کلاب هاوس")+"» در رادیو کلاب هاوس",url:u};
+ if(mob&&navigator.share){navigator.share(payload).catch(function(){openShareSheet(k,title)});return}
+ openShareSheet(k,title);
+ if(btn)flash(btn,"اشتراک‌گذاری")}
+window.rcShareRoom=function(id,title,btn){doShare(keyOfId(id),title,btn)};
+(function(){var sh=$("shareSheet");if(!sh)return;
+ $("shareClose").addEventListener("click",closeShare);
+ sh.addEventListener("click",function(e){if(e.target===sh)closeShare()});
+ $("shareCopy").addEventListener("click",function(){copyText(shareState.url,function(){toast("لینک کپی شد");$("shareCopy").textContent="لینک کپی شد";setTimeout(function(){$("shareCopy").textContent="کپی لینک"},1600)},function(){prompt("لینک را کپی کنید:",shareState.url)})});
+ $("shareNative").addEventListener("click",function(){if(!navigator.share)return;navigator.share({title:shareState.title,text:shareState.title,url:shareState.url}).catch(function(){})});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sh&&!sh.hidden)closeShare()})})();
 var shBtn=null,shMain=null;
 function ui(){paint();
  if(cur&&rooms[cur]){
-  if(!shBtn){shBtn=el("button","ar-sh","🔗 لینک");shBtn.type="button";shBtn.title="کپی یا اشتراک لینک مستقیم این رادیو";shBtn.addEventListener("click",function(){if(cur&&rooms[cur])doShare(keyOfId(cur),rooms[cur].d.club||rooms[cur].d.title,shBtn)})}
+  if(!shBtn){shBtn=el("button","ar-sh","اشتراک‌گذاری");shBtn.type="button";shBtn.title="اشتراک لینک مستقیم این رادیو";shBtn.addEventListener("click",function(){if(cur&&rooms[cur])doShare(keyOfId(cur),rooms[cur].d.club||rooms[cur].d.title,shBtn)})}
   var top=now.querySelector(".rowx");if(top&&shBtn.parentNode!==top)top.appendChild(shBtn)}
  else if(shBtn&&shBtn.parentNode)shBtn.parentNode.removeChild(shBtn);
- if(!shMain){var stEl=$("status");if(stEl&&stEl.parentNode){shMain=el("button","ar-sh ar-shm","🔗 لینک «نبرد اندیشه ها»");shMain.type="button";shMain.hidden=true;shMain.addEventListener("click",function(){doShare("nabard","نبرد اندیشه ها",shMain)});stEl.parentNode.insertBefore(shMain,stEl.nextSibling)}}
- if(shMain)shMain.hidden=!(mainOn()&&!cur);
+ if(!shMain){shMain=$("shareMainBtn");if(!shMain){var stEl=$("status");if(stEl&&stEl.parentNode){shMain=el("button","ar-sh ar-shm","اشتراک‌گذاری");shMain.type="button";shMain.addEventListener("click",function(){doShare("nabard","نبرد اندیشه ها",shMain)});stEl.parentNode.insertBefore(shMain,stEl.nextSibling)}}
+  else shMain.addEventListener("click",function(){doShare("nabard","نبرد اندیشه ها",shMain)})}
+ if(shMain)shMain.hidden=false;
  tryHash()}
 onUi=ui;
-/* direct link: radioclubhouse.com/#<room> (also #nabard, #mavara) */
+/* direct link: radioclubhouse.com/?room=<id> and legacy #room / #nabard / #mavara */
 var hashKey="",hashBusy=false,hashTries=0;
 function readHash(){var h="";try{h=decodeURIComponent((location.hash||"").replace(/^#\/?/,""))}catch(e){}return /^[A-Za-z0-9_-]{1,44}$/.test(h)?h:""}
+function readRoomKey(){try{var q=new URLSearchParams(location.search||"").get("room");if(q){q=String(q).trim();if(/^[A-Za-z0-9_-]{1,44}$/.test(q))return q}}catch(e){}return readHash()}
 function note(t){var n=$("arNote");if(!n)return;n.textContent=t||"";n.hidden=!t;clearTimeout(n._t);if(t)n._t=setTimeout(function(){n.hidden=true},9000)}
-function clearHash(){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+function clearHash(){try{var u=new URL(location.href);u.searchParams.delete("room");u.hash="";history.replaceState(null,"",u.pathname+(u.search||""))}catch(e){try{history.replaceState(null,"",location.pathname)}catch(e2){}}}
 function findRoom(h){var c=[h,"ar-"+h,h.replace(/^ar-/,"")],i,j;for(i=0;i<c.length;i++)if(rooms[c[i]])return{id:c[i],over:false};
  for(i=0;i<c.length;i++)for(j=0;j<overflow.length;j++)if(overflow[j].id===c[i])return{id:c[i],over:true};return null}
 function canAuto(cb){try{if(navigator.userActivation&&navigator.userActivation.hasBeenActive)return cb(true);
@@ -873,12 +1086,192 @@ function tryHash(){if(!hashKey||hashBusy||!polledOnce)return;var k=hashKey;hashB
    canAuto(function(ok){if(ok)add(it.key,null);else tapPlay(nm,function(){add(it.key,null)})});return}
   hashTries++;if(j&&j.partial&&hashTries<4){hashBusy=false;setTimeout(tryHash,6000);return}
   gone()}).catch(function(){hashTries++;if(hashTries<3){hashBusy=false;setTimeout(tryHash,5000)}else gone("اتصال برقرار نشد؛ صفحه‌ی عادی باز شد.")})}
-window.addEventListener("hashchange",function(){hashKey=readHash();hashBusy=false;hashTries=0;tryHash()});
-hashKey=readHash();
-paint();hb();setTimeout(tryHash,0);
+window.addEventListener("hashchange",function(){hashKey=readRoomKey();hashBusy=false;hashTries=0;tryHash()});
+window.addEventListener("popstate",function(){hashKey=readRoomKey();hashBusy=false;hashTries=0;tryHash()});
+hashKey=readRoomKey();
+function liveIds(){var ids=[],i,b,id;for(i=0;i<row.children.length;i++){b=row.children[i];for(id in rooms)if(rooms[id].btn===b)ids.push(id)}
+ overflow.forEach(function(d){if(d&&d.id&&ids.indexOf(d.id)<0)ids.push(d.id)});return ids}
+function cycleRoom(dir){var ids=["nabard"].concat(liveIds());if(ids.length<2){if(window.rcMain)window.rcMain.play();return}
+ var curId=cur||((window.rcMain&&window.rcMain.active())?"nabard":"nabard");
+ var i=ids.indexOf(curId);if(i<0)i=0;var n=ids[(i+(dir||1)+ids.length*4)%ids.length];
+ if(n==="nabard"){if(cur)stopRoom();if(window.rcMain)window.rcMain.play();return}
+ var over=false,j;for(j=0;j<overflow.length;j++)if(overflow[j].id===n)over=true;
+ if(over)pinOnly(n);
+ if(rooms[n]&&cur!==n)playRoom(n);
+ else if(rooms[n]&&cur===n&&ra.paused){roomUserStop=false;ra.play().catch(function(){})}}
+function currentMute(){if(cur)return !!ra.muted;if(main)return !!main.muted;return false}
+function setMute(on){try{ra.muted=!!on}catch(e){}try{if(main)main.muted=!!on}catch(e2){}if(window.rcOnPlayback)window.rcOnPlayback()}
+window.rcControl={
+ state:function(){
+  if(cur&&rooms[cur]){var d=rooms[cur].d,live=d.title||label(d);
+   if((cur==="radio24"||/رادیو\s*۲۴|رادیو\s*24/.test((d.club||"")+" "+(d.title||"")))&&window.rcRadio24Title)live=window.rcRadio24Title;
+   return{kind:"room",id:cur,channel:d.club||label(d),title:live,playing:!ra.paused&&!roomUserStop,muted:!!ra.muted}}
+  if(window.rcMain&&window.rcMain.active())return{kind:"main",id:"nabard",channel:"نبرد اندیشه ها",title:window.rcMain.title(),playing:window.rcMain.playing(),muted:!!(main&&main.muted)};
+  var nt=$("nowTitle");return{kind:"idle",id:"nabard",channel:"نبرد اندیشه ها",title:(nt&&nt.textContent)||"Radio Clubhouse",playing:false,muted:currentMute()}},
+ play:function(){if(cur&&rooms[cur]){roomUserStop=false;if(ra.paused)ra.play().catch(function(){var id=cur;stopRoom();if(rooms[id])playRoom(id)});return}if(window.rcMain)window.rcMain.play()},
+ pause:function(){if(cur){roomUserStop=true;clearRoomRecon();try{ra.pause()}catch(e){}if(rooms[cur]){rooms[cur].state="متوقف شد";mark()}if(window.rcOnPlayback)window.rcOnPlayback();return}if(window.rcMain)window.rcMain.pause()},
+ stop:function(){if(cur){stopRoom("متوقف شد");return}if(window.rcMain)window.rcMain.stop()},
+ toggle:function(){var s=window.rcControl.state();if(s.playing)window.rcControl.pause();else window.rcControl.play()},
+ next:function(){cycleRoom(1)},
+ prev:function(){cycleRoom(-1)},
+ mute:function(){setMute(!currentMute())},
+ muted:currentMute,
+ share:function(){if(cur&&rooms[cur])doShare(keyOfId(cur),rooms[cur].d.club||rooms[cur].d.title);else doShare("nabard","نبرد اندیشه ها")}
+};
+var nextBtn=$("nextRoomBtn");if(nextBtn)nextBtn.addEventListener("click",function(){cycleRoom(1)});
+ui();paint();hb();setTimeout(tryHash,0);
 arBox.hidden=false;
 })();
 poll();
+})();
+</script>
+<script>
+/* news ticker, program card, mini-player, Media Session */
+(function(){
+"use strict";
+var cfg=window.RC_CONFIG||{};
+var BASE=(cfg.ROOMS_BASE||cfg.LIVE_BASE||"").replace(/\/$/,"");
+var NEWS=cfg.NEWS_URL||(BASE?BASE+"/rooms/news.json":"");
+var PROG=cfg.PROGRAM_URL||(BASE?BASE+"/rooms/program.json":"");
+function $(id){return document.getElementById(id)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e}
+function clean(s,n){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,n||400)}
+function getT(url,ms){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},ms||10000);
+ return fetch(url,{cache:"no-store",credentials:"omit",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()},function(e){clearTimeout(t);throw e})}
+function stripNews(s){
+ s=clean(s,700);
+ s=s.replace(/https?:\/\/[^\s]+/gi," ");
+ s=s.replace(/\b(?:www\.)?[a-z0-9][a-z0-9.-]*\.(?:com|ir|net|org|news|info|co|uk|tv|io)(?:\/[^\s]*)?/gi," ");
+ s=s.replace(/\s*[|｜]\s*[^\s|｜].{0,48}$/g,"");
+ s=s.replace(/iranwire|iranintl|iran international|euronews|radio ?farda|radiofarda|bbc(?: persian)?|voa|deutsche welle|\bdw\b|axios|wall street journal|new york times|israel hayom|صدای آمریکا|ایران اینترنشنال|ایران اینترنشنال|یورونیوز|بی‌بی‌سی|بی بی سی|رادیو فردا|دویچه[\s‌-]*وله|ایران[\s‌-]*وایر|ایندیپندنت|وال[\s‌-]*استریت[\s‌-]*ژورنال|نیویورک[\s‌-]*تایمز|تایمز اسرائیل|اکسیوس/gi," ");
+ return s.replace(/\s+/g," ").trim()}
+function ytOk(u){try{var x=new URL(String(u));if(x.protocol!=="https:")return null;var h=x.hostname.toLowerCase();if(h==="youtu.be"||h==="www.youtu.be"||h==="youtube.com"||h==="www.youtube.com"||h==="m.youtube.com")return x.href}catch(e){}return null}
+function whenFa(v){try{var d=new Date(v);if(isNaN(d.getTime()))return "";return d.toLocaleString("fa-IR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
+
+/* ---- news ticker: rotate headlines, pause on hover/touch, expand list; never show outlet names/domains/urls ---- */
+var newsItems=[],newsIdx=0,newsPaused=false,newsTimer=0,newsOpen=false;
+function newsSheet(text){var sh=$("newsSheet");if(!sh)return;$("newsSheetText").textContent=text||"";sh.hidden=false}
+function closeNews(){var sh=$("newsSheet");if(sh)sh.hidden=true}
+function paintNews(){
+ var box=$("newsTicker"),line=$("newsLine"),list=$("newsList");
+ if(!box||!line)return;
+ if(!newsItems.length){box.hidden=true;return}
+ box.hidden=false;
+ var it=newsItems[newsIdx%newsItems.length];
+ line.textContent="";
+ if(it.kind==="x")line.appendChild(el("span","nt-x","𝕏"));
+ line.appendChild(el("span","tx",it.text));
+ if(list&&newsOpen){
+  list.textContent="";
+  newsItems.slice(0,18).forEach(function(n){
+   var li=el("li"),b=el("button");b.type="button";
+   if(n.kind==="x")b.appendChild(el("span","nt-x","𝕏"));
+   b.appendChild(document.createTextNode((n.kind==="x"?" ":"")+n.text));
+   b.addEventListener("click",function(){newsSheet(n.text)});
+   li.appendChild(b);list.appendChild(li)});
+  list.hidden=false}else if(list)list.hidden=true}
+function rotateNews(){if(newsPaused||newsOpen||newsItems.length<2)return;newsIdx=(newsIdx+1)%newsItems.length;paintNews()}
+function loadNews(){if(!NEWS)return;getT(NEWS,10000).then(function(j){
+ var arr=(j&&Array.isArray(j.items))?j.items:[],out=[];
+ arr.forEach(function(it){if(!it|| (it.kind!=="x"&&it.kind!=="radio24"))return;var t=stripNews(it.text);if(!t)return;out.push({id:clean(it.id,80),kind:it.kind,text:t})});
+ newsItems=out;if(newsIdx>=newsItems.length)newsIdx=0;paintNews()}).catch(function(){})}
+(function(){
+ var box=$("newsTicker"),line=$("newsLine"),more=$("newsMore"),list=$("newsList");
+ if(!box)return;
+ function pause(){newsPaused=true;box.classList.add("paused")}
+ function resume(){newsPaused=false;box.classList.remove("paused")}
+ box.addEventListener("mouseenter",pause);box.addEventListener("mouseleave",resume);
+ box.addEventListener("touchstart",pause,{passive:true});box.addEventListener("touchend",function(){setTimeout(resume,1200)},{passive:true});
+ box.addEventListener("focusin",pause);box.addEventListener("focusout",resume);
+ if(line)line.addEventListener("click",function(){var it=newsItems[newsIdx%Math.max(1,newsItems.length)];if(it)newsSheet(it.text)});
+ if(more)more.addEventListener("click",function(){newsOpen=!newsOpen;more.setAttribute("aria-expanded",newsOpen?"true":"false");more.textContent=newsOpen?"بستن":"فهرست";paintNews()});
+ var sh=$("newsSheet");if(sh){ $("newsSheetClose").addEventListener("click",closeNews);sh.addEventListener("click",function(e){if(e.target===sh)closeNews()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sh.hidden)closeNews()})}
+})();
+loadNews();setInterval(function(){if(!document.hidden)loadNews()},Math.max(60,cfg.NEWS_POLL_SEC||120)*1000);
+newsTimer=setInterval(rotateNews,5200);
+
+/* ---- program / archives ---- */
+window.rcRadio24Title="";
+function hide(id,on){var n=$(id);if(n)n.hidden=!on}
+function fillList(ul,items,fmt){if(!ul)return;ul.textContent="";(items||[]).forEach(function(it){var node=fmt(it);if(node)ul.appendChild(node)})}
+function loadProgram(){if(!PROG)return;getT(PROG,10000).then(function(j){
+ var card=$("programCard"),r24=j&&j.radio24||{},nb=j&&j.nabard||{};
+ var now=r24.now_playing&&clean(r24.now_playing.title,180);
+ window.rcRadio24Title=now||"";
+ if(window.rcOnPlayback)window.rcOnPlayback();
+ var next=(Array.isArray(r24.up_next)?r24.up_next:[]).map(function(x){return clean(x&&x.title,180)}).filter(Boolean);
+ var recent=(Array.isArray(r24.recent)?r24.recent:[]).filter(function(x){return x&&clean(x.title,180)});
+ var arch=(Array.isArray(nb.archives)?nb.archives:[]).filter(function(x){return x&&clean(x.title,180)}).slice(0,6);
+ var any=!!(now||next.length||recent.length||arch.length);
+ if(card)card.hidden=!any;
+ hide("pgNowWrap",!!now);if(now)$("pgNow").textContent=now;
+ hide("pgNextWrap",next.length>0);fillList($("pgNext"),next,function(t){var li=el("li",null,t);return li});
+ hide("pgRecentWrap",recent.length>0);fillList($("pgRecent"),recent.slice(0,8),function(it){var li=el("li");li.appendChild(document.createTextNode(clean(it.title,180)));var d=whenFa(it.played_at);if(d)li.appendChild(el("span","d",d));return li});
+ hide("pgArchWrap",arch.length>0);fillList($("pgArch"),arch,function(it){
+  var href=ytOk(it.url);if(!href&&/^[A-Za-z0-9_-]{11}$/.test(String(it.id||"")))href="https://www.youtube.com/watch?v="+it.id;if(!href)return null;
+  var li=el("li"),a=el("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.appendChild(document.createTextNode(clean(it.title,180)));
+  var d=whenFa(it.published);if(d)a.appendChild(el("span","d",d));li.appendChild(a);return li});
+ var all=$("pgAll"),pu=ytOk(nb.playlist_url);if(all){if(pu&&arch.length){all.href=pu;all.hidden=false}else all.hidden=true}
+}).catch(function(){})}
+var pgTog=$("pgToggle"),pgBody=$("pgBody");
+if(pgTog&&pgBody)pgTog.addEventListener("click",function(){var open=pgBody.hidden;pgBody.hidden=!open;pgTog.setAttribute("aria-expanded",open?"true":"false");pgTog.textContent=open?"بستن":"نمایش"});
+loadProgram();setInterval(function(){if(!document.hidden)loadProgram()},Math.max(90,cfg.PROGRAM_POLL_SEC||150)*1000);
+
+/* ---- mini player + media session ---- */
+var mini=$("miniPlayer"),miniOn=false,hero=$("hero");
+function ctrl(){return window.rcControl}
+function paintMini(){
+ var s=ctrl()?ctrl().state():{channel:"نبرد اندیشه ها",title:($("nowTitle")&&$("nowTitle").textContent)||"",playing:false,muted:false};
+ if($("miniCh"))$("miniCh").textContent=s.channel||"نبرد اندیشه ها";
+ if($("miniTitle"))$("miniTitle").textContent=s.title||"";
+ if($("miniPlay"))$("miniPlay").textContent=s.playing?"❚❚":"▶";
+ if($("miniMute"))$("miniMute").textContent=s.muted?"بی‌صدا":"صدا";
+ if($("miniPlay"))$("miniPlay").setAttribute("aria-label",s.playing?"توقف":"پخش");
+ syncMedia(s)}
+function showMini(on){if(!mini)return;miniOn=!!on;mini.hidden=false;mini.classList.toggle("show",miniOn);document.body.classList.toggle("mini-on",miniOn);if(!miniOn)setTimeout(function(){if(!miniOn)mini.hidden=true},280);paintMini()}
+if(hero&&window.IntersectionObserver){
+ var io=new IntersectionObserver(function(ents){var e=ents[0];showMini(!(e&&e.isIntersecting))},{threshold:0.12,rootMargin:"-8px 0px 0px 0px"});
+ io.observe(hero);
+}else if(hero){
+ window.addEventListener("scroll",function(){var r=hero.getBoundingClientRect();showMini(r.bottom<80)},{passive:true})}
+if($("miniMeta"))$("miniMeta").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"})});
+if($("miniPlay"))$("miniPlay").addEventListener("click",function(){if(ctrl())ctrl().toggle();setTimeout(paintMini,80)});
+if($("miniMute"))$("miniMute").addEventListener("click",function(){if(ctrl())ctrl().mute();paintMini()});
+if($("miniNext"))$("miniNext").addEventListener("click",function(){if(ctrl())ctrl().next();setTimeout(paintMini,120)});
+
+var ART=[
+ {src:location.origin+"/assets/icon-192.png",sizes:"192x192",type:"image/png"},
+ {src:location.origin+"/assets/icon-512.png",sizes:"512x512",type:"image/png"},
+ {src:location.origin+"/apple-touch-icon.png",sizes:"180x180",type:"image/png"}
+];
+function syncMedia(s){
+ if(!("mediaSession" in navigator))return;
+ s=s||(ctrl()?ctrl().state():null);if(!s)return;
+ try{
+  var title=s.title||s.channel||"نبرد اندیشه ها";
+  if(s.channel&&s.title&&s.title.indexOf(s.channel)===-1)title=s.channel+" — "+s.title;
+  navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:"رادیو کلاب هاوس",album:"Radio Clubhouse Live",artwork:ART});
+  navigator.mediaSession.playbackState=s.playing?"playing":"paused";
+ }catch(e){}}
+function bindMedia(){
+ if(!("mediaSession" in navigator)||!navigator.mediaSession.setActionHandler)return;
+ function safe(name,fn){try{navigator.mediaSession.setActionHandler(name,fn)}catch(e){}}
+ safe("play",function(){if(ctrl())ctrl().play();setTimeout(paintMini,80)});
+ safe("pause",function(){if(ctrl())ctrl().pause();setTimeout(paintMini,80)});
+ safe("stop",function(){if(ctrl())ctrl().stop();setTimeout(paintMini,80)});
+ safe("nexttrack",function(){if(ctrl())ctrl().next();setTimeout(paintMini,120)});
+ safe("previoustrack",function(){if(ctrl())ctrl().prev();setTimeout(paintMini,120)});
+}
+bindMedia();
+window.rcOnPlayback=function(){paintMini()};
+["play","pause","playing"].forEach(function(ev){
+ var a=$("audio"),r=$("roomAudio");
+ if(a)a.addEventListener(ev,function(){setTimeout(paintMini,40)});
+ if(r)r.addEventListener(ev,function(){setTimeout(paintMini,40)});
+});
+setInterval(paintMini,2000);
+paintMini();
 })();
 </script>
 <script>
