@@ -4,7 +4,7 @@
  * or the anonymous /rooms/hb ping — those go straight to the network
  * so playback and low-latency stay untouched.
  */
-var CACHE = "rc-shell-v19";
+var CACHE = "rc-shell-v20";
 var PRECACHE = [
   "/",
   "/index.html",
