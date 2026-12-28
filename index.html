@@ -28,9 +28,9 @@ html{color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif;letter-spacing:0;line-height:1.65;-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom)}
 body.mini-on{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 a{color:var(--cyan)}
-.w{width:min(1040px,94vw);margin:0 auto;padding:0 0 40px}
+.w{width:min(1040px,94vw);margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 0 40px}
 /* hero */
-.hero{position:relative;overflow:hidden;border-radius:0 0 28px 28px;padding:28px 20px 26px;margin:0 0 16px;
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 26px;margin:0 0 16px;
 background:radial-gradient(120% 90% at 85% 0%,#5b21b6 0%,transparent 55%),radial-gradient(90% 80% at 0% 100%,#be185d 0%,transparent 55%),linear-gradient(160deg,#1a1040,#0a0716 70%)}
 .hrow{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
 .logo{width:84px;height:84px;border-radius:22px;object-fit:cover;background:#000;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.5)}
@@ -70,13 +70,14 @@ h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;display:flex;align-items:ce
 .now .eq{flex:0 0 44px;height:44px;border-radius:12px;background:rgba(34,211,238,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
 .now .l{color:var(--muted);font-size:.75rem}.now .t{font-size:1rem;font-weight:700;word-break:break-word}
 .clocks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.clocks-top{margin:0 0 12px}
 .clock{border-radius:16px;padding:12px 6px;text-align:center;border:1px solid var(--line)}
 .c1{background:linear-gradient(150deg,rgba(52,211,153,.18),var(--card))}
 .c2{background:linear-gradient(150deg,rgba(139,92,246,.22),var(--card))}
 .c3{background:linear-gradient(150deg,rgba(251,191,36,.18),var(--card))}
 .clock .city{color:var(--muted);font-size:.78rem}
 .clock .time{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-@media (max-width:420px){.clock .time{font-size:1.02rem}.clocks{gap:6px}}
+@media (max-width:420px){.clock .time{font-size:1.02rem}.clocks{gap:6px}.clocks-top{margin-bottom:10px}}
 .ch-btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:#1b1203;font-weight:800;font-size:1.1rem;
 background:linear-gradient(120deg,#fde047,#fb923c);border-radius:16px;padding:16px;box-shadow:0 8px 26px rgba(251,146,60,.3)}
 .links3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}@media (max-width:600px){.links3{grid-template-columns:1fr}}
@@ -179,7 +180,12 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
   background:linear-gradient(135deg,rgba(139,92,246,.35),rgba(255,61,139,.25));border-radius:10px;padding:8px 12px}
 .install-hint .inst-x{flex:0 0 auto;background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:1.15rem;line-height:1;padding:2px 6px}
 @media (display-mode:standalone){.install-hint{display:none!important}}
-/* live rooms — up to 6 circles, balanced 3×2, centered, inside the hero */
+/* live rooms — up to 6 circles, balanced 3×2, centered, below the Nabard stage and chat */
+.rooms-block{margin:0}
+.rooms-block:not(:has(#liveRooms:not([hidden]),#addRadio:not([hidden]),#arNote:not([hidden]))){display:none}
+.rooms-block .lr{margin:0 0 8px;padding:0}
+.rooms-block .ar{margin:2px 0 0}
+.rooms-block .ar-note{margin:8px 0 0}
 .lr{margin:0 0 14px;padding:6px 2px 0}
 .lr-h{display:flex;align-items:center;gap:6px;font-size:.72rem;color:#fecaca;margin:0 6px 6px}
 .lr-h i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
@@ -322,21 +328,12 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 </head>
 <body>
 <div class="w">
+<section class="clocks clocks-top" aria-label="ساعت شهرها">
+  <div class="clock c1"><div class="city">تهران</div><div class="time" data-tz="Asia/Tehran">--:--</div></div>
+  <div class="clock c2"><div class="city">لندن</div><div class="time" data-tz="Europe/London">--:--</div></div>
+  <div class="clock c3"><div class="city">نیویورک</div><div class="time" data-tz="America/New_York">--:--</div></div>
+</section>
 <header class="hero" id="hero">
-  <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v14">
-    <div class="lr-h"><i></i> اتاق‌های زنده</div>
-    <div class="lr-row" id="lrRow" role="list"></div>
-    <div class="lrnow" id="lrNow" hidden aria-live="polite"></div>
-  </div>
-  <div class="ar" id="addRadio" hidden data-rc-build="rc-addradio-v2">
-    <button type="button" class="ar-btn" id="arBtn" aria-expanded="false" aria-controls="arPanel">➕ افزودن رادیو</button>
-    <div class="ar-p" id="arPanel" hidden>
-      <div class="ar-h"><span>رادیوهای زنده‌ای که در بالا نیستند</span><span id="arFree"></span></div>
-      <div id="arList" role="list"></div>
-      <div class="ar-m" id="arMsg" hidden aria-live="polite"></div>
-    </div>
-  </div>
-  <div class="ar-note" id="arNote" hidden aria-live="polite"></div>
   <div class="nt" id="newsTicker" hidden aria-label="تازه‌های خبر">
     <div class="nt-bar">
       <span class="nt-k"><i></i> تازه‌های خبر</span>
@@ -372,12 +369,6 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
   <section class="card now full" aria-live="polite">
     <div class="eq">🎵</div>
     <div><div class="l" id="roomName">نبرد اندیشه ها</div><div class="t" id="nowTitle">Radio Clubhouse</div></div>
-  </section>
-
-  <section class="clocks full" aria-label="ساعت شهرها">
-    <div class="clock c1"><div class="city">تهران</div><div class="time" data-tz="Asia/Tehran">--:--</div></div>
-    <div class="clock c2"><div class="city">لندن</div><div class="time" data-tz="Europe/London">--:--</div></div>
-    <div class="clock c3"><div class="city">نیویورک</div><div class="time" data-tz="America/New_York">--:--</div></div>
   </section>
 
   <section class="card pg full" id="programCard" hidden aria-label="برنامه‌های رادیو ۲۴ و آرشیو نبرد">
@@ -445,6 +436,23 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
       <button type="button" class="inst-x" id="installDismiss" aria-label="بستن">×</button>
     </div>
     <div class="upd" id="upd"></div>
+  </section>
+
+  <section class="card full rooms-block" id="roomsBlock" aria-label="اتاق‌های کلاب‌هاوس">
+    <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v14">
+      <div class="lr-h"><i></i> اتاق‌های زنده</div>
+      <div class="lr-row" id="lrRow" role="list"></div>
+      <div class="lrnow" id="lrNow" hidden aria-live="polite"></div>
+    </div>
+    <div class="ar" id="addRadio" hidden data-rc-build="rc-addradio-v2">
+      <button type="button" class="ar-btn" id="arBtn" aria-expanded="false" aria-controls="arPanel">➕ افزودن رادیو</button>
+      <div class="ar-p" id="arPanel" hidden>
+        <div class="ar-h"><span>رادیوهای زنده‌ای که در بالا نیستند</span><span id="arFree"></span></div>
+        <div id="arList" role="list"></div>
+        <div class="ar-m" id="arMsg" hidden aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="ar-note" id="arNote" hidden aria-live="polite"></div>
   </section>
 
   <section class="card full" id="ytLives" aria-label="لایوهای اخیر یوتیوب">
@@ -762,7 +770,7 @@ getJSON(cfg.ARCHIVE_URL||"archive.json").then(function(j){var ul=$("arch"),items
 })();
 </script>
 <script>
-/* live rooms: small secondary strip of circles at the top; main radio stays primary */
+/* live rooms: small secondary strip of circles below the Nabard stage and chat; main radio stays primary */
 (function(){
 "use strict";
 var cfg=window.RC_CONFIG||{};var BASE=(cfg.ROOMS_BASE||cfg.LIVE_BASE||"").replace(/\/$/,"");if(!BASE)return;
@@ -1056,6 +1064,9 @@ onUi=ui;
 var hashKey="",hashBusy=false,hashTries=0;
 function readHash(){var h="";try{h=decodeURIComponent((location.hash||"").replace(/^#\/?/,""))}catch(e){}return /^[A-Za-z0-9_-]{1,44}$/.test(h)?h:""}
 function readRoomKey(){try{var q=new URLSearchParams(location.search||"").get("room");if(q){q=String(q).trim();if(/^[A-Za-z0-9_-]{1,44}$/.test(q))return q}}catch(e){}return readHash()}
+function revealRooms(){var n=$("roomsBlock")||$("liveRooms");if(!n||typeof n.scrollIntoView!=="function")return;
+ function go(){try{n.scrollIntoView({behavior:"smooth",block:"start"})}catch(e){try{n.scrollIntoView(true)}catch(e2){}}}
+ go();clearTimeout(revealRooms._t1);clearTimeout(revealRooms._t2);revealRooms._t1=setTimeout(go,500);revealRooms._t2=setTimeout(go,1400)}
 function note(t){var n=$("arNote");if(!n)return;n.textContent=t||"";n.hidden=!t;clearTimeout(n._t);if(t)n._t=setTimeout(function(){n.hidden=true},9000)}
 function clearHash(){try{var u=new URL(location.href);u.searchParams.delete("room");u.hash="";history.replaceState(null,"",u.pathname+(u.search||""))}catch(e){try{history.replaceState(null,"",location.pathname)}catch(e2){}}}
 function findRoom(h){var c=[h,"ar-"+h,h.replace(/^ar-/,"")],i,j;for(i=0;i<c.length;i++)if(rooms[c[i]])return{id:c[i],over:false};
@@ -1076,6 +1087,7 @@ function tryHash(){if(!hashKey||hashBusy||!polledOnce)return;var k=hashKey;hashB
  var f=findRoom(k);
  if(f){hashKey="";hashBusy=false;if(f.over)pinOnly(f.id);var id=f.id;
   var nm=rooms[id]?(rooms[id].d.club||rooms[id].d.title):"رادیو";
+  revealRooms();
   canAuto(function(ok){var go=function(){if(rooms[id]&&cur!==id)playRoom(id)};if(ok)go();else tapPlay(nm,go)});return}
  /* not carried by the site right now: use the server's own list of live rooms that can be added */
  fetch(AR+"/list",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
@@ -1083,6 +1095,7 @@ function tryHash(){if(!hashKey||hashBusy||!polledOnce)return;var k=hashKey;hashB
   if(it){hashKey="";hashBusy=false;
    if((j.free|0)<=0){gone(j.swap===true&&Array.isArray(j.swappable)&&j.swappable.length?"این رادیو زنده است ولی جای خالی نیست؛ از «افزودن رادیو» با «جایگزین کن» می‌توانید آن را به جای یکی از اتاق‌ها پخش کنید.":"این رادیو زنده است ولی الان جای خالی برای افزودنش نیست.");return}
    var nm=clean(it.club,60)||clean(it.title,60)||"رادیو";
+   revealRooms();
    canAuto(function(ok){if(ok)add(it.key,null);else tapPlay(nm,function(){add(it.key,null)})});return}
   hashTries++;if(j&&j.partial&&hashTries<4){hashBusy=false;setTimeout(tryHash,6000);return}
   gone()}).catch(function(){hashTries++;if(hashTries<3){hashBusy=false;setTimeout(tryHash,5000)}else gone("اتصال برقرار نشد؛ صفحه‌ی عادی باز شد.")})}
