@@ -243,6 +243,7 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 /* site2 20261214: listener count, share, tap-to-play */
 .lrk{position:absolute;top:-7px;right:-12px;z-index:3;background:rgba(0,0,0,.82);border:1px solid var(--green);color:#fff;border-radius:999px;font-size:.58rem;font-weight:700;line-height:1;padding:3px 6px;white-space:nowrap;pointer-events:none;font-family:inherit;box-shadow:none;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 .pbtn .lrk{top:-8px;right:-10px;font-size:.72rem;padding:4px 8px;z-index:4}
+.pbtn .lrk-ch{top:-8px;left:-10px;right:auto;border-color:var(--violet)}
 .ar-sh{border:1px solid rgba(139,92,246,.55);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:.68rem;font-weight:700;border-radius:999px;padding:3px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ar-sh[hidden]{display:none}
 .ar-shm{display:block;margin:6px auto 0}
@@ -517,11 +518,23 @@ function getT(url,ms){var c=window.AbortController?new AbortController():null,t=
  return fetch(url,{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()},function(e){clearTimeout(t);throw e})}
 function base(u){return String(u||"").replace(/\/meta\.json.*$/,"")}
 var LIVE=cfg.LIVE_BASE||base(cfg.META_URL);
-/* stage + now playing: radio.py /meta.json {title, stage:[{name,mod,speaking}]} */
+/* stage + now playing: radio.py /meta.json {title, stage:[{name,mod,speaking}], clubhouse_count} */
+function enCount(n){n=Math.max(0,parseInt(n,10)||0);try{return n.toLocaleString("en-US")}catch(e){return String(n)}}
+function clubhouseCountOk(n){return typeof n==="number"&&isFinite(n)&&n>=0&&n===Math.floor(n)}
+function paintClubhouseCount(m){
+ var pb=$("playBtn");if(!pb)return;
+ var b=pb.querySelector(".lrk-ch"),n=m&&m.clubhouse_count;
+ if(!clubhouseCountOk(n)){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+ if(!b){b=el("span","lrk lrk-ch");b.setAttribute("dir","ltr");pb.appendChild(b)}
+ b.setAttribute("dir","ltr");
+ b.setAttribute("aria-label","حاضران در اتاق کلاب‌هاوس");
+ b.title="حاضران در اتاق کلاب‌هاوس";
+ var t="🏠 "+enCount(n);if(b.textContent!==t)b.textContent=t}
 function meta(){if(!LIVE)return;getT(LIVE+"/meta.json",6000).then(function(m){
   if(m&&m.title)$("nowTitle").textContent=clean(m.title,120);
   var st=(m&&m.stage)||[];renderStage(st.map(function(p){return{name:p&&p.name,role:p&&p.mod?"moderator":"speaker",speaking:p&&p.speaking}}));
   if(!st.length)$("stageEmpty").textContent="فعلاً کسی روی استیج نیست";
+  paintClubhouseCount(m);
   $("upd").textContent="به‌روزرسانی: "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"})})
  .catch(function(){renderStage([]);$("stageEmpty").textContent=NA})}
 meta();setInterval(function(){if(!document.hidden)meta()},Math.max(3,cfg.ROOM_LIVE_POLL_SEC||4)*1000);
@@ -797,7 +810,7 @@ var heroEl=$("hero");
 function mainOn(){return !!((main&&!main.paused)||(heroEl&&heroEl.classList.contains("on")))}
 function playKey(){if(cur&&!ra.paused)return cur;return mainOn()?"main":""}
 function enCount(n){n=Math.max(0,parseInt(n,10)||0);try{return n.toLocaleString("en-US")}catch(e){return String(n)}}
-function badge(host,n,always){var b=host.querySelector(".lrk");n=Math.max(0,parseInt(n,10)||0);if(!(n>0)&&!always){if(b&&b.parentNode)b.parentNode.removeChild(b);return}if(!b){b=el("span","lrk");b.setAttribute("dir","ltr");host.appendChild(b)}b.setAttribute("dir","ltr");b.setAttribute("aria-label","Listeners: "+enCount(n));var t="🎧 "+enCount(n);if(b.textContent!==t)b.textContent=t}
+function badge(host,n,always){var b=host.querySelector(".lrk:not(.lrk-ch)");n=Math.max(0,parseInt(n,10)||0);if(!(n>0)&&!always){if(b&&b.parentNode)b.parentNode.removeChild(b);return}if(!b){b=el("span","lrk");b.setAttribute("dir","ltr");host.appendChild(b)}b.setAttribute("dir","ltr");b.setAttribute("aria-label","Listeners: "+enCount(n));var t="🎧 "+enCount(n);if(b.textContent!==t)b.textContent=t}
 function paint(){for(var id in rooms){var c=rooms[id].btn.querySelector(".lrc");if(c)badge(c,counts[id]|0)}var pb=$("playBtn");if(pb)badge(pb,counts.main|0,true)}
 function hb(){clearTimeout(hbT);var my=++hbSeq;hbLast=Date.now();var k=playKey();
  if(document.hidden&&!k){hbT=setTimeout(hb,30000);return}
