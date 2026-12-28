@@ -59,10 +59,12 @@ background:linear-gradient(145deg,var(--pink),var(--violet));box-shadow:0 12px 3
 .st{text-align:center;margin-top:12px;color:#d6ccff;font-size:.8rem;min-height:1.3em}
 .st.warn{color:var(--gold)}.st.err{color:var(--red)}
 audio{display:none}
-/* grid */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* panels — one grid so every main section can be reordered */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .full{grid-column:1/-1}
-@media (max-width:760px){.grid{grid-template-columns:1fr}}
+@media (max-width:760px){.panels{grid-template-columns:1fr}}
+.panels>.hero{margin-bottom:0}
+.panels>.clocks-top{margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px}
 .note{color:var(--muted);font-size:.8rem;margin:0}
@@ -77,7 +79,7 @@ h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;display:flex;align-items:ce
 .c3{background:linear-gradient(150deg,rgba(251,191,36,.18),var(--card))}
 .clock .city{color:var(--muted);font-size:.78rem}
 .clock .time{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-@media (max-width:420px){.clock .time{font-size:1.02rem}.clocks{gap:6px}.clocks-top{margin-bottom:10px}}
+@media (max-width:420px){.clock .time{font-size:1.02rem}.clocks{gap:6px}.panels>.clocks-top{margin:0}}
 .ch-btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:#1b1203;font-weight:800;font-size:1.1rem;
 background:linear-gradient(120deg,#fde047,#fb923c);border-radius:16px;padding:16px;box-shadow:0 8px 26px rgba(251,146,60,.3)}
 .links3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}@media (max-width:600px){.links3{grid-template-columns:1fr}}
@@ -324,16 +326,48 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .news-card p{margin:0 0 12px;font-size:.9rem;line-height:1.7;white-space:pre-wrap}
 .rc-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241b45;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.82rem;z-index:50;opacity:0;pointer-events:none;transition:opacity .18s ease}
 .rc-toast.show{opacity:1}
+/* visitor layout reorder — hidden until «چیدمان» is on */
+.lay-dock{display:flex;justify-content:flex-start;margin:8px 0 6px}
+.lay-go{border:1px solid rgba(139,92,246,.45);background:rgba(20,16,40,.72);color:var(--text);font:inherit;font-size:.78rem;font-weight:800;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lay-go:focus-visible,.lay-bar button:focus-visible,.lay-ctl button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.lay-dock.editing{position:sticky;top:0;z-index:32;margin:0 0 8px;padding:calc(8px + env(safe-area-inset-top)) 0 8px;background:rgba(10,7,22,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lay-bar{display:flex;align-items:center;gap:8px;width:100%}
+.lay-bar-t{flex:1;min-width:0;font-size:.8rem;font-weight:800;color:#d6ccff}
+.lay-bar button{border:0;border-radius:999px;padding:7px 12px;min-height:36px;font:inherit;font-weight:800;font-size:.78rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#layDone{color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink))}
+#layReset{color:var(--text);background:#2a2350;border:1px solid var(--line)}
+.lay-ctl{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+body.lay-on .lay-ctl{display:flex}
+body.lay-on [data-panel-id]{outline:1px dashed rgba(167,139,250,.8);outline-offset:3px}
+body.lay-on .now{flex-wrap:wrap}
+body.lay-on .now>.lay-ctl{flex:1 0 100%}
+body.lay-on .clocks>.lay-ctl{grid-column:1/-1}
+.lay-name{flex:1 1 80px;min-width:0;font-size:.72rem;font-weight:800;color:#d6ccff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lay-ctl button{flex:0 0 auto;border:1px solid var(--line);background:#241b45;color:var(--text);font:inherit;font-size:.72rem;font-weight:700;border-radius:999px;padding:4px 8px;min-height:32px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lay-ctl button:disabled{opacity:.35;cursor:default}
+.lay-handle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;letter-spacing:-1px}
+body.lay-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing;overflow-anchor:none}
+body.lay-dragging .lay-handle{cursor:grabbing}
+.lay-drag{opacity:.72}
 </style>
 </head>
 <body>
 <div class="w">
-<section class="clocks clocks-top" aria-label="ساعت شهرها">
+<div class="lay-dock" id="layDock">
+  <button type="button" class="lay-go" id="layToggle" aria-pressed="false" aria-controls="panels">↕️ چیدمان</button>
+  <div class="lay-bar" id="layBar" hidden>
+    <span class="lay-bar-t">چیدمان صفحه</span>
+    <button type="button" id="layDone">اتمام</button>
+    <button type="button" id="layReset">بازنشانی</button>
+  </div>
+</div>
+<div class="panels" id="panels">
+<section class="clocks clocks-top full" id="clocks" data-panel-id="clocks" data-panel-label="ساعت شهرها" aria-label="ساعت شهرها">
   <div class="clock c1"><div class="city">تهران</div><div class="time" data-tz="Asia/Tehran">--:--</div></div>
   <div class="clock c2"><div class="city">لندن</div><div class="time" data-tz="Europe/London">--:--</div></div>
   <div class="clock c3"><div class="city">نیویورک</div><div class="time" data-tz="America/New_York">--:--</div></div>
 </section>
-<header class="hero" id="hero">
+<header class="hero full" id="hero" data-panel-id="hero" data-panel-label="پخش نبرد اندیشه ها">
   <div class="nt" id="newsTicker" hidden aria-label="تازه‌های خبر">
     <div class="nt-bar">
       <span class="nt-k"><i></i> تازه‌های خبر</span>
@@ -365,37 +399,12 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
   <audio id="audio" preload="none" playsinline></audio>
 </header>
 
-<div class="grid">
-  <section class="card now full" aria-live="polite">
+  <section class="card now full" id="nowCard" data-panel-id="now" data-panel-label="عنوان نبرد اندیشه ها">
     <div class="eq">🎵</div>
-    <div><div class="l" id="roomName">نبرد اندیشه ها</div><div class="t" id="nowTitle">Radio Clubhouse</div></div>
+    <div aria-live="polite"><div class="l" id="roomName">نبرد اندیشه ها</div><div class="t" id="nowTitle">Radio Clubhouse</div></div>
   </section>
 
-  <section class="card pg full" id="programCard" hidden aria-label="برنامه‌های رادیو ۲۴ و آرشیو نبرد">
-    <h2>📻 برنامه‌های رادیو ۲۴ و آرشیو نبرد <button type="button" class="pg-tog" id="pgToggle" aria-expanded="true" aria-controls="pgBody">بستن</button></h2>
-    <div id="pgBody">
-      <div class="pg-sec" id="pgNowWrap" hidden>
-        <p class="pg-l">رادیو ۲۴ · در حال پخش</p>
-        <div class="pg-now" id="pgNow"></div>
-      </div>
-      <div class="pg-sec" id="pgNextWrap" hidden>
-        <p class="pg-l">برنامهٔ بعدی</p>
-        <ul class="pg-list" id="pgNext"></ul>
-      </div>
-      <div class="pg-sec" id="pgRecentWrap" hidden>
-        <p class="pg-l">اخیراً پخش‌شده در رادیو ۲۴</p>
-        <ul class="pg-list" id="pgRecent"></ul>
-      </div>
-      <div class="pg-sec" id="pgArchWrap" hidden>
-        <p class="pg-l">آرشیو اخیر نبرد اندیشه ها</p>
-        <ul class="pg-list" id="pgArch"></ul>
-        <a class="pg-all" id="pgAll" target="_blank" rel="noopener noreferrer" hidden>مشاهده همه در یوتیوب</a>
-        <p class="note vpn" style="margin-top:8px">لینک‌ها به یوتیوب می‌روند؛ داخل ایران VPN لازم است.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="card room full" id="room" aria-label="اتاق زنده">
+  <section class="card room full" id="room" data-panel-id="room" data-panel-label="استیج و چت نبرد" aria-label="اتاق زنده">
     <div class="rgrid">
       <div class="sub">
         <h3>🎤 روی استیج</h3>
@@ -438,7 +447,31 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <div class="upd" id="upd"></div>
   </section>
 
-  <section class="card full rooms-block" id="roomsBlock" aria-label="اتاق‌های کلاب‌هاوس">
+  <section class="card pg full" id="programCard" hidden data-panel-id="program" data-panel-label="برنامه‌های رادیو ۲۴ و آرشیو نبرد" aria-label="برنامه‌های رادیو ۲۴ و آرشیو نبرد">
+    <h2>📻 برنامه‌های رادیو ۲۴ و آرشیو نبرد <button type="button" class="pg-tog" id="pgToggle" aria-expanded="true" aria-controls="pgBody">بستن</button></h2>
+    <div id="pgBody">
+      <div class="pg-sec" id="pgNowWrap" hidden>
+        <p class="pg-l">رادیو ۲۴ · در حال پخش</p>
+        <div class="pg-now" id="pgNow"></div>
+      </div>
+      <div class="pg-sec" id="pgNextWrap" hidden>
+        <p class="pg-l">برنامهٔ بعدی</p>
+        <ul class="pg-list" id="pgNext"></ul>
+      </div>
+      <div class="pg-sec" id="pgRecentWrap" hidden>
+        <p class="pg-l">اخیراً پخش‌شده در رادیو ۲۴</p>
+        <ul class="pg-list" id="pgRecent"></ul>
+      </div>
+      <div class="pg-sec" id="pgArchWrap" hidden>
+        <p class="pg-l">آرشیو اخیر نبرد اندیشه ها</p>
+        <ul class="pg-list" id="pgArch"></ul>
+        <a class="pg-all" id="pgAll" target="_blank" rel="noopener noreferrer" hidden>مشاهده همه در یوتیوب</a>
+        <p class="note vpn" style="margin-top:8px">لینک‌ها به یوتیوب می‌روند؛ داخل ایران VPN لازم است.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card full rooms-block" id="roomsBlock" data-panel-id="rooms" data-panel-label="اتاق‌های زنده کلاب‌هاوس" aria-label="اتاق‌های کلاب‌هاوس">
     <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v14">
       <div class="lr-h"><i></i> اتاق‌های زنده</div>
       <div class="lr-row" id="lrRow" role="list"></div>
@@ -455,7 +488,7 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <div class="ar-note" id="arNote" hidden aria-live="polite"></div>
   </section>
 
-  <section class="card full" id="ytLives" aria-label="لایوهای اخیر یوتیوب">
+  <section class="card full" id="ytLives" data-panel-id="yt-lives" data-panel-label="لایوهای اخیر یوتیوب" aria-label="لایوهای اخیر یوتیوب">
     <h2>📺 لایوهای اخیر یوتیوب</h2>
     <a class="yt-sub" id="ytSub" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/@radioclub301?sub_confirmation=1">عضویت در کانال یوتیوب</a>
     <div class="yt-list" id="ytLiveList"></div>
@@ -463,7 +496,7 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <p class="note vpn yt-note">لینک‌ها به یوتیوب می‌روند؛ داخل ایران VPN لازم است.</p>
   </section>
 
-  <section class="card full" id="ytFolders" aria-label="فولدر اتاق‌ها در یوتیوب">
+  <section class="card full" id="ytFolders" data-panel-id="yt-folders" data-panel-label="فولدر اتاق‌ها در یوتیوب" aria-label="فولدر اتاق‌ها در یوتیوب">
     <h2>📁 فولدر اتاق‌ها در یوتیوب</h2>
     <p class="note yt-count" id="ytCount"></p>
     <input id="ytSearch" class="yt-search" type="search" autocomplete="off" placeholder="جستجوی نام اتاق" aria-label="جستجوی نام اتاق">
@@ -472,19 +505,19 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <button type="button" class="yt-more" id="ytMore" hidden>نمایش بیشتر</button>
   </section>
 
-  <section class="card full" id="ytTop" hidden aria-label="پربازدیدترین ویدئوهای هفته">
+  <section class="card full" id="ytTop" hidden data-panel-id="yt-top" data-panel-label="پربازدیدترین ویدئوهای هفته" aria-label="پربازدیدترین ویدئوهای هفته">
     <h2>🔥 پربازدیدترین ویدئوهای هفته</h2>
     <div class="yt-list" id="ytTopList"></div>
   </section>
 
-  <section class="card" id="archive">
+  <section class="card" id="archive" data-panel-id="archive" data-panel-label="اتاق‌های قبلی نبرد">
     <h2>📼 اتاق‌های قبلی نبرد اندیشه ها</h2>
     <p class="note vpn" style="margin-bottom:8px">لینک‌ها به یوتیوب می‌روند؛ داخل ایران VPN لازم است.</p>
     <ul class="arch" id="arch"></ul>
     <div class="empty" id="archEmpty">هنوز ضبطی اضافه نشده است.</div>
   </section>
 
-  <section class="card">
+  <section class="card" id="socialCard" data-panel-id="social" data-panel-label="شبکه‌ها">
     <h2>🌐 شبکه‌ها <span class="vpn">(ممکن است VPN بخواهد)</span></h2>
     <div class="links">
       <a href="https://www.youtube.com/@radioclub301" target="_blank" rel="noopener">YouTube<span class="vpn">@radioclub301</span></a>
@@ -495,6 +528,265 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
     <p class="note" style="margin-top:10px" id="tgWrap">اگر سایت بسته شد، لینک تازه را از تلگرام بگیر: <span id="tgLabel">به‌زودی</span></p>
   </section>
 </div>
+<script>
+/* Visitor layout: reorder main panels. Footer, mini-player, and sheets stay put.
+   Saved order is rc_panel_order_v1. Unknown ids are ignored; new panels keep
+   their default place at the end of the saved list. */
+(function(){
+"use strict";
+var KEY="rc_panel_order_v1";
+var root=document.getElementById("panels");
+var dock=document.getElementById("layDock");
+var toggle=document.getElementById("layToggle");
+var bar=document.getElementById("layBar");
+if(!root||!dock||!toggle||!bar) return;
+var DEFAULT=[];
+var i,n,id;
+for(i=0;i<root.children.length;i++){
+  n=root.children[i];
+  id=n.getAttribute&&n.getAttribute("data-panel-id");
+  if(id) DEFAULT.push(id);
+}
+function readSaved(){
+  try{
+    var arr=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(!arr||typeof arr.length!=="number"||typeof arr.splice!=="function") return null;
+    var out=[], k, v;
+    for(k=0;k<arr.length;k++){
+      v=arr[k];
+      if(typeof v==="string"&&v) out.push(v);
+    }
+    return out.length?out:null;
+  }catch(e){return null}
+}
+function applyOrder(ids){
+  var map={}, nodes=[], used={}, k, node, pid;
+  for(k=0;k<root.children.length;k++){
+    node=root.children[k];
+    pid=node.getAttribute&&node.getAttribute("data-panel-id");
+    if(!pid) continue;
+    map[pid]=node;
+    nodes.push(node);
+  }
+  var frag=document.createDocumentFragment();
+  for(k=0;k<ids.length;k++){
+    pid=ids[k];
+    if(map[pid]&&!used[pid]){frag.appendChild(map[pid]);used[pid]=1}
+  }
+  for(k=0;k<nodes.length;k++){
+    pid=nodes[k].getAttribute("data-panel-id");
+    if(!used[pid]) frag.appendChild(nodes[k]);
+  }
+  root.appendChild(frag);
+}
+function orderIds(){
+  var ids=[], k, node, pid;
+  for(k=0;k<root.children.length;k++){
+    node=root.children[k];
+    pid=node.getAttribute&&node.getAttribute("data-panel-id");
+    if(pid) ids.push(pid);
+  }
+  return ids;
+}
+function save(){
+  try{localStorage.setItem(KEY, JSON.stringify(orderIds()))}catch(e){}
+}
+var saved=readSaved();
+if(saved) applyOrder(saved);
+function isShown(node){
+  if(!node||!node.getAttribute||!node.getAttribute("data-panel-id")) return false;
+  if(node.hidden) return false;
+  return node.getClientRects().length>0;
+}
+function visiblePanels(){
+  var list=[], k, node;
+  for(k=0;k<root.children.length;k++){
+    node=root.children[k];
+    if(isShown(node)) list.push(node);
+  }
+  return list;
+}
+function ctlOf(panel){
+  var c=panel.firstChild;
+  while(c){
+    if(c.classList&&c.classList.contains("lay-ctl")) return c;
+    c=c.nextSibling;
+  }
+  return null;
+}
+function refresh(){
+  var vis=visiblePanels(), k, panel, ctl, up, down, idx;
+  for(k=0;k<root.children.length;k++){
+    panel=root.children[k];
+    ctl=panel.getAttribute&&panel.getAttribute("data-panel-id")?ctlOf(panel):null;
+    if(!ctl) continue;
+    up=ctl.querySelector(".lay-up");
+    down=ctl.querySelector(".lay-down");
+    idx=vis.indexOf(panel);
+    if(up) up.disabled=idx<=0;
+    if(down) down.disabled=idx<0||idx>=vis.length-1;
+  }
+}
+function move(panel, dir){
+  var vis=visiblePanels();
+  var idx=vis.indexOf(panel);
+  var j=idx+dir;
+  if(idx<0||j<0||j>=vis.length) return;
+  var other=vis[j];
+  if(dir>0){
+    if(other.nextSibling!==panel) root.insertBefore(panel, other.nextSibling);
+  }else if(other!==panel){
+    root.insertBefore(panel, other);
+  }
+  save();
+  refresh();
+}
+function nextEl(node){
+  var n=node&&node.nextSibling;
+  while(n&&n.nodeType!==1) n=n.nextSibling;
+  return n||null;
+}
+function place(panel, y){
+  var kids=[], k, node, before=null, box, ref, n;
+  for(k=0;k<root.children.length;k++){
+    node=root.children[k];
+    if(node!==panel&&isShown(node)) kids.push(node);
+  }
+  if(!kids.length) return;
+  for(k=0;k<kids.length;k++){
+    box=kids[k].getBoundingClientRect();
+    if(y<box.top+box.height/2){before=kids[k];break}
+  }
+  if(before){
+    n=nextEl(panel);
+    if(n===before) return;
+    root.insertBefore(panel, before);
+  }else{
+    n=nextEl(panel);
+    while(n&&!isShown(n)) n=nextEl(n);
+    if(!n) return;
+    ref=kids[kids.length-1].nextSibling;
+    if(ref===panel) return;
+    root.insertBefore(panel, ref);
+  }
+  save();
+  refresh();
+}
+function bindDrag(handle, panel){
+  var pid=null, startY=0, active=false;
+  function end(e){
+    if(pid==null||!e||e.pointerId!==pid) return;
+    pid=null;
+    active=false;
+    panel.classList.remove("lay-drag");
+    document.body.classList.remove("lay-dragging");
+    try{handle.releasePointerCapture(e.pointerId)}catch(err){}
+    refresh();
+  }
+  handle.addEventListener("pointerdown", function(e){
+    if(!document.body.classList.contains("lay-on")) return;
+    if(e.button!=null&&e.button!==0) return;
+    pid=e.pointerId;
+    startY=e.clientY;
+    active=false;
+    try{handle.setPointerCapture(e.pointerId)}catch(err){}
+    e.preventDefault();
+  }, {passive:false});
+  handle.addEventListener("pointermove", function(e){
+    if(pid==null||e.pointerId!==pid) return;
+    if(!active){
+      if(Math.abs(e.clientY-startY)<6) return;
+      active=true;
+      panel.classList.add("lay-drag");
+      document.body.classList.add("lay-dragging");
+    }
+    e.preventDefault();
+    place(panel, e.clientY);
+    var h=window.innerHeight||0;
+    if(e.clientY<72) window.scrollBy(0,-16);
+    else if(h&&e.clientY>h-72) window.scrollBy(0,16);
+  }, {passive:false});
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+}
+function ensureControls(){
+  var k, panel, ctl, label, name, up, down, handle;
+  for(k=0;k<root.children.length;k++){
+    panel=root.children[k];
+    if(!panel.getAttribute||!panel.getAttribute("data-panel-id")) continue;
+    if(ctlOf(panel)) continue;
+    label=panel.getAttribute("data-panel-label")||"";
+    ctl=document.createElement("div");
+    ctl.className="lay-ctl";
+    name=document.createElement("span");
+    name.className="lay-name";
+    name.textContent=label;
+    up=document.createElement("button");
+    up.type="button";
+    up.className="lay-up";
+    up.textContent="بالا ▲";
+    up.setAttribute("aria-label","بالا: "+label);
+    down=document.createElement("button");
+    down.type="button";
+    down.className="lay-down";
+    down.textContent="پایین ▼";
+    down.setAttribute("aria-label","پایین: "+label);
+    handle=document.createElement("button");
+    handle.type="button";
+    handle.className="lay-handle";
+    handle.textContent="⋮⋮";
+    handle.setAttribute("aria-label","کشیدن برای جابجایی: "+label);
+    handle.draggable=false;
+    (function(p, upBtn, downBtn, handleBtn){
+      upBtn.addEventListener("click", function(){move(p,-1)});
+      downBtn.addEventListener("click", function(){move(p,1)});
+      bindDrag(handleBtn, p);
+    })(panel, up, down, handle);
+    ctl.appendChild(name);
+    ctl.appendChild(up);
+    ctl.appendChild(down);
+    ctl.appendChild(handle);
+    panel.insertBefore(ctl, panel.firstChild);
+  }
+}
+function setEdit(on){
+  on=!!on;
+  document.body.classList.toggle("lay-on", on);
+  dock.classList.toggle("editing", on);
+  bar.hidden=!on;
+  toggle.hidden=on;
+  toggle.setAttribute("aria-pressed", on?"true":"false");
+  if(on){
+    ensureControls();
+    refresh();
+    var done=document.getElementById("layDone");
+    if(done&&done.focus) done.focus();
+  }else if(document.activeElement&&dock.contains(document.activeElement)&&toggle.focus){
+    toggle.focus();
+  }
+}
+function resetOrder(){
+  try{localStorage.removeItem(KEY)}catch(e){}
+  applyOrder(DEFAULT.slice());
+  if(document.body.classList.contains("lay-on")){
+    ensureControls();
+    refresh();
+  }
+}
+toggle.addEventListener("click", function(){setEdit(true)});
+document.getElementById("layDone").addEventListener("click", function(){setEdit(false)});
+document.getElementById("layReset").addEventListener("click", resetOrder);
+document.addEventListener("keydown", function(e){
+  if(e.key!=="Escape"||!document.body.classList.contains("lay-on")) return;
+  var sheet=document.querySelector(".chat-sheet:not([hidden]), .share-sheet:not([hidden]), .news-sheet:not([hidden])");
+  if(sheet) return;
+  setEdit(false);
+});
+new MutationObserver(function(){
+  if(document.body.classList.contains("lay-on")) refresh();
+}).observe(root,{subtree:true, attributes:true, attributeFilter:["hidden"]});
+})();
+</script>
 <footer>Radio Clubhouse · radioclubhouse.com
   <nav class="legal" aria-label="Legal">
     <a href="/privacy">Privacy Policy</a><span aria-hidden="true"> · </span><a href="/terms">Terms of Service</a>
