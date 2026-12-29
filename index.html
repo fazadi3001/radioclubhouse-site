@@ -1453,16 +1453,17 @@ function stopRoom(msg){stopping=true;roomUserStop=true;clearRoomRecon();roomReco
 function loadHls(cb){if(window.Hls)return cb();var sc=document.createElement("script");sc.src="vendor/hls.min.js";sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc)}
 function toEdge(max){try{if(hls)return;var r=ra.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-ra.currentTime>max){roomSeek=true;ra.currentTime=Math.max(0,e-6)}}}catch(x){roomSeek=false}}
 /* audio-reactive bars/rings from the room media element. hls.js/MSE can feed an AnalyserNode when CORS allows.
-   Native iOS HLS stays on the CSS fallback, because createMediaElementSource can mute or return silence there. */
+   iOS stays on native HLS, exactly as before, and uses the CSS fallback because createMediaElementSource can mute or return silence there. */
 var AC=null,AN=null,SRC=null,BUF=null,FREQ=null,vizBtn=null,vizRaf=0,lvl=0,vizGesture=false,vizDead=false,vizSilentAt=0,vizPlayAt=0,vizVisible=true,vizWant=false;
+var nativeHls=!!ra.canPlayType("application/vnd.apple.mpegurl")&&!window.MediaSource; /* iPhone: native; MSE browsers: hls.js (+ analyser) */
 var vizReduce=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
 function vizReduced(){return !!(vizReduce&&vizReduce.matches)}
 function vizMarkGesture(){vizGesture=true;if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}}
 document.addEventListener("pointerdown",vizMarkGesture,{passive:true});
 document.addEventListener("keydown",vizMarkGesture);
 document.addEventListener("touchstart",vizMarkGesture,{passive:true});
-function vizCanRoute(){return !!(hls&&!vizDead&&!vizReduced())}
-function vizSetup(){if(AN)return true;if(!vizGesture||vizDead)return false;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+function vizCanRoute(){return !!(hls&&!nativeHls&&!vizDead&&!vizReduced())}
+function vizSetup(){if(AN)return true;if(nativeHls||!vizGesture||vizDead)return false;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
  if(!AC)AC=new C();
  SRC=AC.createMediaElementSource(ra);AN=AC.createAnalyser();AN.fftSize=256;AN.smoothingTimeConstant=.68;AN.minDecibels=-82;AN.maxDecibels=-18;
  SRC.connect(AN);AN.connect(AC.destination);BUF=new Uint8Array(AN.fftSize);FREQ=new Uint8Array(AN.frequencyBinCount);return true}catch(e){AN=null;SRC=null;vizDead=true;return false}}
@@ -1491,9 +1492,6 @@ function vizOn(btn){vizWant=true;vizBtn=btn;if(!btn)return;if(!vizCanRoute()){vi
 function vizOff(){vizWant=false;vizStopRaf();vizClearBars(vizBtn);vizBtn=null;lvl=0;vizSilentAt=0;vizPlayAt=0}
 document.addEventListener("visibilitychange",function(){if(document.hidden)vizStopRaf();else vizKick()});
 if(window.IntersectionObserver&&box){var vizIo=new IntersectionObserver(function(ents){var e=ents[0];vizVisible=!!(e&&e.isIntersecting);if(vizVisible)vizKick();else vizStopRaf()},{threshold:0.08});vizIo.observe(box)}
-var mseHls=!!(window.MediaSource||window.ManagedMediaSource);
-var nativeHls=!!ra.canPlayType("application/vnd.apple.mpegurl")&&!mseHls; /* native HLS only when MSE/ManagedMediaSource is missing */
-var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function playRoom(id){var r=rooms[id];if(!r)return;
  vizMarkGesture();
  if(cur===id){stopRoom();return}
@@ -1510,19 +1508,17 @@ function playRoom(id){var r=rooms[id];if(!r)return;
   clearRoomRecon();
   roomReconT=setTimeout(function(){roomReconT=0;if(cur!==id||roomUserStop)return;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()},wait)}
  function failSame(){if(cur!==id||roomUserStop)return;if(roomTries<2){roomTries++;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()}else scheduleRoomRecon()}
- function startNative(){if(cur!==id||roomUserStop)return;if(hls){try{hls.destroy()}catch(e){}hls=null}tuneStop();ra.src=url;ra.play().then(function(){ok();toEdge(6)}).catch(failSame)}
  function startRoom(){
   if(cur!==id||roomUserStop)return;
-  if(nativeHls){startNative();return}
+  if(nativeHls){ra.src=url;ra.play().then(function(){ok();toEdge(6)}).catch(failSame);return}
   loadHls(function(){if(cur!==id||roomUserStop)return;
-   if(!(window.Hls&&Hls.isSupported())){if(ra.canPlayType("application/vnd.apple.mpegurl")){startNative();return}fail();return}
+   if(!(window.Hls&&Hls.isSupported())){fail();return}
    hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
    hls.loadSource(url);hls.attachMedia(ra);tuneStart(hls);
-   hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(function(){if(isIOS&&ra.canPlayType("application/vnd.apple.mpegurl"))startNative();else failSame()})});
+   hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(failSame)});
    hls.on(Hls.Events.ERROR,function(_,d){if(!d||!d.fatal)return;
     if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();if(!roomMediaPlaying()){roomRecovering=true;r.state="";mark()}return}catch(e){}}
     if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();if(!roomMediaPlaying()){roomRecovering=true;r.state="";mark()}return}catch(e){}}
-    if(isIOS&&ra.canPlayType("application/vnd.apple.mpegurl")&&!roomMediaPlaying()){startNative();return}
     failSame()})})}
  startRoom();if(window.rcOnPlayback)window.rcOnPlayback()}
 ra.addEventListener("loadedmetadata",function(){toEdge(6)});
@@ -1637,7 +1633,7 @@ function add(key,btn,out){if(btn)btn.disabled=true;say(out?"در حال جایگ
  .then(function(r){return r.json()}).then(function(j){
   if(!j||!j.ok||typeof j.id!=="string"){var m=(j&&j.msg)||(out?"جایگزینی نشد":"افزودن نشد");if(out&&j&&Array.isArray(j.swappable)){load();setTimeout(function(){say(m)},600)}else say(m);if(btn)btn.disabled=false;return}
   if(j.ready&&typeof j.url==="string"&&/^\/rooms\/[A-Za-z0-9_-]+\/index\.m3u8$/.test(j.url)){pend[j.id]={t:Date.now(),d:{id:j.id,url:j.url,title:clean(j.title,140),club:clean(j.club,60),speakers:[]}};pinOnly(j.id);say("");arPanel.hidden=true;arBtn.setAttribute("aria-expanded","false");clearTimeout(loadT);
-   if((nativeHls||isIOS)&&cur!==j.id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow()}else if(rooms[j.id]&&cur!==j.id)playRoom(j.id);return}
+   if(nativeHls&&cur!==j.id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow()}else if(rooms[j.id]&&cur!==j.id)playRoom(j.id);return}
   want=j.id;wantT=Date.now();say("اضافه شد؛ چند ثانیه صبر کنید…");fast()})
  .catch(function(){say(out?"جایگزینی نشد":"افزودن نشد");if(btn)btn.disabled=false})}
 function fast(){if(!want)return;if(rooms[want])return ready();
@@ -1645,7 +1641,7 @@ function fast(){if(!want)return;if(rooms[want])return ready();
  fetch(BASE+"/rooms/live.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(l){if(l)apply(l)}).catch(function(){})
  .then(function(){if(!want)return;if(rooms[want])ready();else setTimeout(fast,4000)})}
 function ready(){var id=want;want=null;if(!rooms[id])return;say("");arPanel.hidden=true;arBtn.setAttribute("aria-expanded","false");clearTimeout(loadT);
- if((nativeHls||isIOS)&&cur!==id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow();return}
+ if(nativeHls&&cur!==id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow();return}
  if(cur!==id)playRoom(id)}
 arBtn.addEventListener("click",function(){var open=arPanel.hidden;arPanel.hidden=!open;arBtn.setAttribute("aria-expanded",open?"true":"false");
  if(open){arList.textContent="";say("در حال گرفتن فهرست…");load()}else clearTimeout(loadT)});
