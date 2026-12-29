@@ -189,10 +189,9 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .rooms-block .lr{margin:0 0 8px;padding:0}
 .rooms-block .ar{margin:2px 0 0}
 .rooms-block .ar-note{margin:8px 0 0}
-.lr{margin:0 0 8px;padding:4px 2px 0}
-.lr-h{display:inline-flex;align-items:center;margin:0 6px 4px;color:var(--red);font-size:.78rem;font-weight:800;letter-spacing:.16em;direction:ltr;unicode-bidi:isolate;animation:liveGlow 2.6s ease-in-out infinite}
-@keyframes liveGlow{0%,100%{opacity:.7;text-shadow:0 0 4px rgba(248,113,113,.2)}50%{opacity:1;text-shadow:0 0 10px rgba(248,113,113,.9),0 0 20px rgba(248,113,113,.4)}}
-@media (prefers-reduced-motion:reduce){.lr-h{animation:none;opacity:1;text-shadow:0 0 8px rgba(248,113,113,.45)}}
+.lr{margin:0 0 14px;padding:6px 2px 0}
+.lr-h{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--red);margin:0 6px 6px}
+.lr-h i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
 .lr-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px 8px;width:100%;max-width:100%;margin:0 auto;overflow:visible;padding:10px 2px 6px}
 .lrb{flex:1 1 calc((100% - 16px) / 3);width:calc((100% - 16px) / 3);max-width:calc((100% - 16px) / 3);min-width:0;background:none;border:0;padding:0;margin:0;color:var(--text);font:inherit;cursor:pointer;text-align:center;
  animation:lrIn .42s cubic-bezier(.2,1.5,.4,1) both;-webkit-tap-highlight-color:transparent}
@@ -526,7 +525,7 @@ body.lay-on [data-panel-id].pnl-collapsed>.lay-ctl{display:flex;margin:0 0 6px}
 
   <section class="card full rooms-block" id="roomsBlock" data-panel-id="rooms" data-panel-label="اتاق‌های زنده کلاب‌هاوس" aria-label="اتاق‌های کلاب‌هاوس">
     <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v15">
-      <div class="lr-h">LIVE</div>
+      <div class="lr-h"><i></i> LIVE</div>
       <div class="lr-row" id="lrRow" role="list"></div>
       <div class="lrnow" id="lrNow" hidden aria-live="polite"></div>
     </div>
