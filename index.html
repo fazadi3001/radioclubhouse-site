@@ -1067,7 +1067,9 @@ if(cfg.TELEGRAM_URL&&safeUrl(cfg.TELEGRAM_URL)){var a=el("a",null,cfg.TELEGRAM_U
 /* player */
 var audio=$("audio"),hero=$("hero"),st=$("status"),playing=false,hls=null,loadingHls=false;
 var userStop=false,edgeSeek=false,reconN=0,reconT=0,streamIdx=0,lastTick=0,lastTickAt=0,recovering=false;
-function setSt(m,k){st.textContent=m||"";st.className="st"+(k?" "+k:"")}
+function isReconText(m){return /اتصال مجدد|reconnect|retrying|retry/i.test(String(m||""))}
+function setSt(m,k){if(isReconText(m)){m=wantMain()?"در حال پخش «نبرد اندیشه ها»":(m?"":m);k=""}st.textContent=m||"";st.className="st"+(k?" "+k:"")}
+function mainMediaPlaying(){return !!(audio&&!audio.paused&&!audio.ended&&audio.readyState>=2&&lastTickAt&&Date.now()-lastTickAt<4000)}
 function setOn(on){playing=on;hero.classList.toggle("on",on);$("pIc").textContent=on?"❚❚":"▶";$("pTx").textContent="نبرد اندیشه ها";if(window.rcOnPlayback)window.rcOnPlayback()}
 function streams(){return(cfg.STREAMS||[]).filter(function(s){return s&&s.url})}
 function pingPlay(){if(window.rcOnPlayback)window.rcOnPlayback()}
@@ -1077,8 +1079,9 @@ function wantMain(){return playing&&!userStop}
 function scheduleMainRecon(){
  if(userStop)return;
  if(reconN>=5){recovering=false;setOn(false);setSt("پخش در دسترس نیست؛ اینترنت یا VPN را چک کن","err");pingPlay();return}
+ if(mainMediaPlaying())return;
  recovering=true;playing=true;hero.classList.add("on");
- setSt("در حال اتصال مجدد...","warn");
+ setSt("در حال پخش «نبرد اندیشه ها»");
  var wait=Math.min(8000,700*Math.pow(2,reconN));reconN++;
  clearRecon();
  reconT=setTimeout(function(){reconT=0;if(userStop)return;tryIdx(streamIdx||0)},wait);
@@ -1093,8 +1096,8 @@ function tryIdx(i,tryN){tryN=tryN||0;streamIdx=i;var L=streams();function failSa
   else if(window.Hls&&Hls.isSupported()){hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1.15,maxBufferLength:20,backBufferLength:10});hls.loadSource(s.url);hls.attachMedia(audio);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){audio.play().then(function(){ok(s)}).catch(failSame)});
    hls.on(Hls.Events.ERROR,function(_,d){if(!d||!d.fatal)return;
-    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();setSt("در حال اتصال مجدد...","warn");return}catch(e){}}
-    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();setSt("در حال اتصال مجدد...","warn");return}catch(e){}}
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();if(!mainMediaPlaying())setSt("در حال پخش «نبرد اندیشه ها»");return}catch(e){}}
+    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();if(!mainMediaPlaying())setSt("در حال پخش «نبرد اندیشه ها»");return}catch(e){}}
     failSame()})}
   else tryIdx(i+1)}
  if(window.Hls||audio.canPlayType("application/vnd.apple.mpegurl")){start();return}
@@ -1104,12 +1107,12 @@ function tryIdx(i,tryN){tryN=tryN||0;streamIdx=i;var L=streams();function failSa
 function toEdge(max){try{if(hls)return;var r=audio.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-audio.currentTime>max){edgeSeek=true;audio.currentTime=Math.max(0,e-6)}}}catch(x){edgeSeek=false}}
 audio.addEventListener("loadedmetadata",function(){toEdge(6)});
 audio.addEventListener("seeked",function(){if(!edgeSeek)return;edgeSeek=false;if(playing&&!userStop&&audio.paused)audio.play().catch(function(){})});
-audio.addEventListener("timeupdate",function(){lastTick=audio.currentTime;lastTickAt=Date.now()});
+audio.addEventListener("timeupdate",function(){lastTick=audio.currentTime;lastTickAt=Date.now();if(mainMediaPlaying()&&recovering){recovering=false;reconN=0;clearRecon();setSt("در حال پخش «نبرد اندیشه ها»")}});
 var waitHint=0;
-audio.addEventListener("waiting",function(){if(!wantMain())return;clearTimeout(waitHint);waitHint=setTimeout(function(){if(wantMain()&&audio.readyState<3)setSt("در حال اتصال مجدد...","warn")},1600)});
+audio.addEventListener("waiting",function(){if(!wantMain())return;clearTimeout(waitHint);waitHint=setTimeout(function(){if(wantMain()&&!mainMediaPlaying()&&audio.readyState<3)scheduleMainRecon()},1600)});
 audio.addEventListener("playing",function(){clearTimeout(waitHint);if(!userStop){recovering=false;setOn(true);setSt("در حال پخش «نبرد اندیشه ها»")}});
-audio.addEventListener("stalled",function(){if(wantMain())scheduleMainRecon()});
-audio.addEventListener("error",function(){if(wantMain())scheduleMainRecon()});
+audio.addEventListener("stalled",function(){if(wantMain()&&!mainMediaPlaying())scheduleMainRecon()});
+audio.addEventListener("error",function(){if(wantMain()&&!mainMediaPlaying())scheduleMainRecon()});
 setInterval(function(){if(playing&&!audio.paused)toEdge(10)},10000);
 setInterval(function(){if(!wantMain()||audio.paused||recovering)return;if(lastTickAt&&Date.now()-lastTickAt>14000&&Math.abs((audio.currentTime||0)-lastTick)<0.25)scheduleMainRecon()},4000);
 function pauseMain(){userStop=true;clearRecon();recovering=false;reconN=0;try{audio.pause()}catch(e){}setOn(false);setSt("متوقف شد");pingPlay()}
@@ -1377,12 +1380,16 @@ function initial(r){var g=graphemes(label(r)),i;for(i=0;i<g.length;i++)if(!skipG
 function paintGlyph(node,ch){if(!node)return;node.textContent=ch;node.classList.toggle("ar",/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(ch));node.classList.toggle("emo",ch==="🎵"||ch==="📻")}
 function roomGlyph(d){if(d&&d.id==="music24")return "🎵";if(d&&d.id==="radio24")return "📻";return initial(d)}
 function bdiAuto(text){var n=el("bdi",null,text);n.setAttribute("dir","auto");return n}
+function isReconText(m){return /اتصال مجدد|reconnect|retrying|retry/i.test(String(m||""))}
+function visibleRoomState(s){return isReconText(s)?"":String(s||"")}
+function roomMediaPlaying(){return !!(cur&&!roomUserStop&&ra&&!ra.paused&&!ra.ended&&ra.readyState>=2&&roomLastTickAt&&Date.now()-roomLastTickAt<4000)}
+function clearRoomReconState(){if(!(cur&&rooms[cur]))return;if(isReconText(rooms[cur].state))rooms[cur].state="";roomRecovering=false}
 function drawNow(){now.textContent="";
  var preview=hoverId&&rooms[hoverId]&&hoverId!==cur?rooms[hoverId]:null;
  var r=preview||(cur&&rooms[cur]);
  if(!r&&!showBack){now.hidden=true;return}
  var top=el("div","rowx"),t=el("div");
- if(r){if(!preview)t.appendChild(document.createTextNode("🔊 "));t.appendChild(el("b",null,r.d.club||r.d.title||"اتاق زنده"));if(r.d.club&&r.d.title)t.appendChild(document.createTextNode(" — "+r.d.title));if(!preview&&r.state)t.appendChild(document.createTextNode(" · "+r.state))}
+ if(r){if(!preview)t.appendChild(document.createTextNode("🔊 "));t.appendChild(el("b",null,r.d.club||r.d.title||"اتاق زنده"));if(r.d.club&&r.d.title)t.appendChild(document.createTextNode(" — "+r.d.title));if(!preview&&visibleRoomState(r.state))t.appendChild(document.createTextNode(" · "+visibleRoomState(r.state)))}
  else t.appendChild(document.createTextNode(String(showBack)));
  top.appendChild(t);now.appendChild(top);
  if(!preview&&r&&cur==="music24"&&m24Now&&(m24Now.title||m24Now.artist)){
@@ -1429,7 +1436,8 @@ function playRoom(id){var r=rooms[id];if(!r)return;
  function ok(){if(cur!==id)return;roomReconN=0;roomRecovering=false;r.state="";mark();roomLastTick=ra.currentTime||0;roomLastTickAt=Date.now();if(hls)vizOn(r.btn);if(window.rcOnPlayback)window.rcOnPlayback()}
  function scheduleRoomRecon(){if(cur!==id||roomUserStop||stopping)return;
   if(roomReconN>=5){fail();return}
-  roomRecovering=true;r.state="در حال اتصال مجدد...";mark();
+  if(roomMediaPlaying())return;
+  roomRecovering=true;r.state="";mark();
   var wait=Math.min(8000,700*Math.pow(2,roomReconN));roomReconN++;
   clearRoomRecon();
   roomReconT=setTimeout(function(){roomReconT=0;if(cur!==id||roomUserStop)return;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()},wait)}
@@ -1443,20 +1451,20 @@ function playRoom(id){var r=rooms[id];if(!r)return;
    hls.loadSource(url);hls.attachMedia(ra);tuneStart(hls);
    hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(failSame)});
    hls.on(Hls.Events.ERROR,function(_,d){if(!d||!d.fatal)return;
-    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();r.state="در حال اتصال مجدد...";mark();return}catch(e){}}
-    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();r.state="در حال اتصال مجدد...";mark();return}catch(e){}}
+    if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();if(!roomMediaPlaying()){roomRecovering=true;r.state="";mark()}return}catch(e){}}
+    if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();if(!roomMediaPlaying()){roomRecovering=true;r.state="";mark()}return}catch(e){}}
     failSame()})})}
  startRoom();if(window.rcOnPlayback)window.rcOnPlayback()}
 ra.addEventListener("loadedmetadata",function(){toEdge(6)});
 ra.addEventListener("seeked",function(){if(!roomSeek)return;roomSeek=false;if(cur&&!stopping&&!roomUserStop&&ra.paused)ra.play().catch(function(){})});
-ra.addEventListener("timeupdate",function(){roomLastTick=ra.currentTime;roomLastTickAt=Date.now()});
+ra.addEventListener("timeupdate",function(){roomLastTick=ra.currentTime;roomLastTickAt=Date.now();if(roomMediaPlaying()){var had=cur&&rooms[cur]&&(isReconText(rooms[cur].state)||roomRecovering);clearRoomReconState();if(had)mark()}});
 var roomWaitHint=0;
-ra.addEventListener("waiting",function(){if(!(cur&&rooms[cur]&&!roomUserStop))return;clearTimeout(roomWaitHint);roomWaitHint=setTimeout(function(){if(cur&&rooms[cur]&&!roomUserStop&&ra.readyState<3){rooms[cur].state="در حال اتصال مجدد...";mark()}},1600)});
+ra.addEventListener("waiting",function(){if(!(cur&&rooms[cur]&&!roomUserStop))return;clearTimeout(roomWaitHint);roomWaitHint=setTimeout(function(){if(cur&&rooms[cur]&&!roomUserStop&&!roomMediaPlaying()&&ra.readyState<3){roomRecovering=true;rooms[cur].state="";mark();try{ra.play()}catch(e){}}},1600)});
 ra.addEventListener("playing",function(){clearTimeout(roomWaitHint);if(cur&&rooms[cur]&&!roomUserStop){roomRecovering=false;rooms[cur].state="";mark()}});
-ra.addEventListener("stalled",function(){if(cur&&!roomUserStop&&!stopping){if(rooms[cur]){rooms[cur].state="در حال اتصال مجدد...";mark()}}});
-ra.addEventListener("error",function(){if(cur&&!roomUserStop&&!stopping&&rooms[cur]){rooms[cur].state="در حال اتصال مجدد...";mark()}});
+ra.addEventListener("stalled",function(){if(!(cur&&!roomUserStop&&!stopping&&rooms[cur]))return;if(roomMediaPlaying()){clearRoomReconState();return}roomRecovering=true;rooms[cur].state="";mark()});
+ra.addEventListener("error",function(){if(!(cur&&!roomUserStop&&!stopping&&rooms[cur]))return;if(roomMediaPlaying()){clearRoomReconState();return}roomRecovering=true;rooms[cur].state="";mark()});
 setInterval(function(){if(cur&&!ra.paused)toEdge(10)},10000);
-setInterval(function(){if(!cur||roomUserStop||stopping||ra.paused||roomRecovering)return;if(roomLastTickAt&&Date.now()-roomLastTickAt>14000&&Math.abs((ra.currentTime||0)-roomLastTick)<0.25){if(rooms[cur]){rooms[cur].state="در حال اتصال مجدد...";mark()}try{ra.play()}catch(e){}}},4000);
+setInterval(function(){if(!cur||roomUserStop||stopping||ra.paused||roomRecovering)return;if(roomMediaPlaying())return;if(roomLastTickAt&&Date.now()-roomLastTickAt>14000&&Math.abs((ra.currentTime||0)-roomLastTick)<0.25){roomRecovering=true;if(rooms[cur]){rooms[cur].state="";mark()}try{ra.play()}catch(e){}}},4000);
 ra.addEventListener("pause",function(){if(stopping||roomSeek||roomUserStop||roomRecovering)return;if(cur&&rooms[cur]&&rooms[cur].state===""){ra.play().catch(function(){if(cur&&rooms[cur]){rooms[cur].state="قطع شد؛ دوباره بزن";mark()}})}});
 ra.addEventListener("play",function(){if(cur&&rooms[cur]&&rooms[cur].state){rooms[cur].state="";mark()}if(window.rcOnPlayback)window.rcOnPlayback()});
 if(main)main.addEventListener("play",function(){if(cur)stopRoom();showBack=false;drawNow()});
