@@ -211,8 +211,8 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .lrb.play .lrc{--lvl:0;box-shadow:0 0 0 2px var(--bg),0 0 0 calc(4px + var(--lvl)*4px) var(--green),0 0 calc(8px + var(--lvl)*30px) calc(var(--lvl)*6px) rgba(52,211,153,calc(.35 + var(--lvl)*.6));filter:brightness(calc(1 + var(--lvl)*.25))}
 .lrb.load .lrc{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--green)}
 .lrb.play .lrc::after,.lrb.load .lrc::after{border-color:var(--green)}
-.lrb.play.viz .lrc::after{animation:none;opacity:calc(var(--lvl)*.9);transform:scale(calc(1 + var(--lvl)*.22))}
-.lrb.play:not(.viz) .lrc{animation:lrg 1.6s ease-in-out infinite}
+.lrb.play.viz .lrc::after,.lrb.eq.live .lrc::after{animation:none;opacity:calc(var(--lvl)*.9);transform:scale(calc(1 + var(--lvl)*.22))}
+.lrb.play:not(.viz):not(.live) .lrc{animation:lrg 1.6s ease-in-out infinite}
 @keyframes lrg{0%,100%{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--green),0 0 8px rgba(52,211,153,.4)}50%{box-shadow:0 0 0 2px var(--bg),0 0 0 6px var(--green),0 0 26px 3px rgba(52,211,153,.75)}}
 .lrn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-width:100%;max-height:2.7em;font-size:.72rem;font-weight:700;line-height:1.35;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:break-word;word-break:break-word;text-wrap:balance}
 .lrb.play .lrn,.lrb.load .lrn{color:var(--green)}
@@ -231,9 +231,12 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .lrb.eq .lrc::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(52,211,153,.75);pointer-events:none;animation:leqw 1.35s ease-out infinite}
 .lrb.eq .lrc::after{animation:leqw 1.35s ease-out .45s infinite}
 @keyframes leqw{0%{transform:scale(.94);opacity:.8}100%{transform:scale(1.38);opacity:0}}
+.lrb.eq.live .leq i{animation:none;height:var(--bh,7px);margin-top:calc(var(--bh,7px) / -2);opacity:calc(.42 + var(--bo,0)*.58);box-shadow:0 0 calc(4px + var(--bo,0)*8px) rgba(52,211,153,calc(.45 + var(--bo,0)*.5))}
+.lrb.eq.live .lrc::before{animation:none;opacity:calc(.28 + var(--lvl)*.7);transform:scale(calc(1 + var(--lvl)*.32));border-color:rgba(52,211,153,calc(.4 + var(--lvl)*.55))}
+.lrb.eq.live .lrc::after{animation:none;opacity:calc(.18 + var(--lvl)*.8);transform:scale(calc(1.04 + var(--lvl)*.42))}
 @media (prefers-reduced-motion:reduce){
- .lrb.eq .leq i{animation:none;height:9px;margin-top:-4.5px;opacity:.9}
- .lrb.eq .lrc::before,.lrb.eq .lrc::after{animation:none;opacity:.55;transform:none}
+ .lrb.eq .leq i,.lrb.eq.live .leq i{animation:none;height:9px;margin-top:-4.5px;opacity:.9}
+ .lrb.eq .lrc::before,.lrb.eq .lrc::after,.lrb.eq.live .lrc::before,.lrb.eq.live .lrc::after{animation:none;opacity:.55;transform:none}
 }
 .lrnow{margin:8px 4px 0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(52,211,153,.3);font-size:.78rem;line-height:1.5;scroll-margin-bottom:96px}
 .lrnow b{color:var(--green)}.lrnow .sp{display:block;color:#d6ccff;font-size:.72rem;margin-top:2px;word-break:break-word}
@@ -524,7 +527,7 @@ body.lay-on [data-panel-id].pnl-collapsed>.lay-ctl{display:flex;margin:0 0 6px}
   </section>
 
   <section class="card full rooms-block" id="roomsBlock" data-panel-id="rooms" data-panel-label="اتاق‌های زنده کلاب‌هاوس" aria-label="اتاق‌های کلاب‌هاوس">
-    <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v15">
+    <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v16">
       <div class="lr-h"><i></i> LIVE</div>
       <div class="lr-row" id="lrRow" role="list"></div>
       <div class="lrnow" id="lrNow" hidden aria-live="polite"></div>
@@ -1434,7 +1437,9 @@ function drawNow(){now.textContent="";
 function previewRoom(id){if(!rooms[id])return;hoverId=id;drawNow()}
 function clearPreview(id){if(hoverId!==id)return;hoverId=null;drawNow()}
 function mark(){var live=!!(cur&&!roomUserStop&&ra&&!ra.paused);for(var id in rooms){var b=rooms[id].btn;b.classList.toggle("play",id===cur&&rooms[id].state==="");b.classList.toggle("load",id===cur&&rooms[id].state!=="");
- b.classList.toggle("eq",live&&id===cur);b.setAttribute("aria-pressed",id===cur?"true":"false")}drawNow();syncM24()}
+ b.classList.toggle("eq",live&&id===cur);if(!(live&&id===cur)){b.classList.remove("viz","live");b.removeAttribute("data-viz")}b.setAttribute("aria-pressed",id===cur?"true":"false")}
+ if(live&&cur&&rooms[cur]){if(hls)vizOn(rooms[cur].btn);else vizFallback(rooms[cur].btn)}else vizStopRaf();
+ drawNow();syncM24()}
 var stopping=false,roomSeek=false,roomTries=0,roomReconN=0,roomReconT=0,roomLastTick=0,roomLastTickAt=0,roomRecovering=false,roomUserStop=false;
 /* live-sync tuning for room audio (single-level HLS): 6 s live-sync target + gentle 1.06x catch-up only while the buffer is healthy (>4.2 s) and there was no stall in the last 30 s */
 var tuneT=0,tuneW=null;
@@ -1447,25 +1452,56 @@ function stopRoom(msg){stopping=true;roomUserStop=true;clearRoomRecon();roomReco
  var was=cur;cur=null;showBack=was&&msg?msg:false;mark();setTimeout(function(){stopping=false},0);if(window.rcOnPlayback)window.rcOnPlayback()}
 function loadHls(cb){if(window.Hls)return cb();var sc=document.createElement("script");sc.src="vendor/hls.min.js";sc.onload=cb;sc.onerror=cb;document.head.appendChild(sc)}
 function toEdge(max){try{if(hls)return;var r=ra.seekable;if(r&&r.length){var e=r.end(r.length-1);if(e-ra.currentTime>max){roomSeek=true;ra.currentTime=Math.max(0,e-6)}}}catch(x){roomSeek=false}}
-/* audio-reactive green ring: Web Audio analyser on the room audio (hls.js/MSE path only;
-   native-HLS on iPhone gets a gentle CSS pulse instead, because routing it through Web Audio can mute it) */
-var AC=null,AN=null,BUF=null,vizBtn=null,vizRaf=0,lvl=0;
-function vizSetup(){if(AN)return true;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;AC=new C();
- var src=AC.createMediaElementSource(ra);AN=AC.createAnalyser();AN.fftSize=512;AN.smoothingTimeConstant=.5;src.connect(AN);AN.connect(AC.destination);BUF=new Uint8Array(AN.fftSize);return true}catch(e){AN=null;return false}}
-function vizLoop(){if(!vizBtn||!AN)return;AN.getByteTimeDomainData(BUF);var sum=0;for(var i=0;i<BUF.length;i++){var v=(BUF[i]-128)/128;sum+=v*v}
- var rms=Math.sqrt(sum/BUF.length),t=Math.min(1,rms*5);lvl=t>lvl?lvl*.4+t*.6:lvl*.85+t*.15;
- vizBtn.querySelector(".lrc").style.setProperty("--lvl",lvl.toFixed(3));vizRaf=requestAnimationFrame(vizLoop)}
-function vizOn(btn){vizOff();if(!AN)return;if(AC.state==="suspended"){try{AC.resume()}catch(e){}}vizBtn=btn;btn.classList.add("viz");vizRaf=requestAnimationFrame(vizLoop)}
-function vizOff(){if(vizRaf)cancelAnimationFrame(vizRaf);vizRaf=0;if(vizBtn){vizBtn.classList.remove("viz");vizBtn.querySelector(".lrc").style.removeProperty("--lvl")}vizBtn=null;lvl=0}
-var nativeHls=!!ra.canPlayType("application/vnd.apple.mpegurl")&&!window.MediaSource; /* iPhone: native; MSE browsers: hls.js (+ analyser) */
+/* audio-reactive bars/rings from the room media element. hls.js/MSE can feed an AnalyserNode when CORS allows.
+   Native iOS HLS stays on the CSS fallback, because createMediaElementSource can mute or return silence there. */
+var AC=null,AN=null,SRC=null,BUF=null,FREQ=null,vizBtn=null,vizRaf=0,lvl=0,vizGesture=false,vizDead=false,vizSilentAt=0,vizPlayAt=0,vizVisible=true,vizWant=false;
+var vizReduce=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+function vizReduced(){return !!(vizReduce&&vizReduce.matches)}
+function vizMarkGesture(){vizGesture=true;if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}}
+document.addEventListener("pointerdown",vizMarkGesture,{passive:true});
+document.addEventListener("keydown",vizMarkGesture);
+document.addEventListener("touchstart",vizMarkGesture,{passive:true});
+function vizCanRoute(){return !!(hls&&!vizDead&&!vizReduced())}
+function vizSetup(){if(AN)return true;if(!vizGesture||vizDead)return false;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
+ if(!AC)AC=new C();
+ SRC=AC.createMediaElementSource(ra);AN=AC.createAnalyser();AN.fftSize=256;AN.smoothingTimeConstant=.68;AN.minDecibels=-82;AN.maxDecibels=-18;
+ SRC.connect(AN);AN.connect(AC.destination);BUF=new Uint8Array(AN.fftSize);FREQ=new Uint8Array(AN.frequencyBinCount);return true}catch(e){AN=null;SRC=null;vizDead=true;return false}}
+function vizStopRaf(){if(vizRaf)cancelAnimationFrame(vizRaf);vizRaf=0}
+function vizClearBars(btn){if(!btn)return;btn.classList.remove("viz","live");btn.removeAttribute("data-viz");var c=btn.querySelector(".lrc");if(c)c.style.removeProperty("--lvl");
+ var bars=btn.querySelectorAll(".leq i"),i;for(i=0;i<bars.length;i++){bars[i].style.removeProperty("--bh");bars[i].style.removeProperty("--bo")}}
+function vizFallback(btn){vizStopRaf();if(btn){btn.classList.remove("viz","live");btn.setAttribute("data-viz","css")}}
+function vizSilent(){if(!AN||!BUF)return true;AN.getByteTimeDomainData(BUF);for(var i=0;i<BUF.length;i++)if(BUF[i]!==128)return false;return true}
+function vizLoop(){vizRaf=0;if(!vizWant||!vizBtn||!AN||vizDead||vizReduced()||ra.paused||document.hidden||!vizVisible)return;
+ if(!vizPlayAt)vizPlayAt=Date.now();
+ if(vizSilent()){if(Date.now()-vizPlayAt>1200){if(!vizSilentAt)vizSilentAt=Date.now();else if(Date.now()-vizSilentAt>2000){vizFallback(vizBtn);vizSilentAt=Date.now();vizRaf=requestAnimationFrame(vizLoop);return}}}
+ else vizSilentAt=0;
+ AN.getByteFrequencyData(FREQ);AN.getByteTimeDomainData(BUF);
+ var sum=0,i,v;for(i=0;i<BUF.length;i++){v=(BUF[i]-128)/128;sum+=v*v}
+ var rms=Math.sqrt(sum/BUF.length),t=Math.min(1,rms*5.2);lvl=t>lvl?lvl*.38+t*.62:lvl*.82+t*.18;
+ var circle=vizBtn.querySelector(".lrc");if(circle)circle.style.setProperty("--lvl",lvl.toFixed(3));
+ var bars=vizBtn.querySelectorAll(".leq i"),n=bars.length,span=Math.max(8,Math.floor(FREQ.length*.42)),b,a,z,acc,cnt,k,amp;
+ for(b=0;b<n;b++){a=2+Math.floor(b*span/n);z=2+Math.floor((b+1)*span/n);if(z<=a)z=a+1;acc=0;cnt=0;for(k=a;k<z&&k<FREQ.length;k++){acc+=FREQ[k];cnt++}
+  amp=cnt?acc/cnt/255:0;bars[b].style.setProperty("--bh",(6+amp*13).toFixed(1)+"px");bars[b].style.setProperty("--bo",amp.toFixed(3))}
+ vizBtn.classList.add("viz","live");vizBtn.setAttribute("data-viz","audio");
+ vizRaf=requestAnimationFrame(vizLoop)}
+function vizKick(){if(vizRaf||!vizWant||!vizCanRoute()||!AN||!vizBtn)return;if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}
+ if(ra.paused||document.hidden||!vizVisible||vizReduced())return;vizRaf=requestAnimationFrame(vizLoop)}
+function vizOn(btn){vizWant=true;vizBtn=btn;if(!btn)return;if(!vizCanRoute()){vizFallback(btn);return}
+ if(!vizSetup()){vizFallback(btn);return}if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}vizKick()}
+function vizOff(){vizWant=false;vizStopRaf();vizClearBars(vizBtn);vizBtn=null;lvl=0;vizSilentAt=0;vizPlayAt=0}
+document.addEventListener("visibilitychange",function(){if(document.hidden)vizStopRaf();else vizKick()});
+if(window.IntersectionObserver&&box){var vizIo=new IntersectionObserver(function(ents){var e=ents[0];vizVisible=!!(e&&e.isIntersecting);if(vizVisible)vizKick();else vizStopRaf()},{threshold:0.08});vizIo.observe(box)}
+var mseHls=!!(window.MediaSource||window.ManagedMediaSource);
+var nativeHls=!!ra.canPlayType("application/vnd.apple.mpegurl")&&!mseHls; /* native HLS only when MSE/ManagedMediaSource is missing */
+var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function playRoom(id){var r=rooms[id];if(!r)return;
- if(!nativeHls&&cur!==id){vizSetup();if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}}
+ vizMarkGesture();
  if(cur===id){stopRoom();return}
  stopRoom();showBack=false;stopping=false;roomUserStop=false;cur=id;roomTries=0;roomReconN=0;roomRecovering=false;r.state="در حال اتصال…";mark();
  if(window.rcStopMain)window.rcStopMain();else if(main&&!main.paused){try{main.pause()}catch(e){}}
  var url=BASE+r.d.url;
  function fail(){if(cur!==id)return;stopRoom("پخش این اتاق الان در دسترس نیست");}
- function ok(){if(cur!==id)return;roomReconN=0;roomRecovering=false;r.state="";mark();roomLastTick=ra.currentTime||0;roomLastTickAt=Date.now();if(hls)vizOn(r.btn);if(window.rcOnPlayback)window.rcOnPlayback()}
+ function ok(){if(cur!==id)return;roomReconN=0;roomRecovering=false;r.state="";mark();roomLastTick=ra.currentTime||0;roomLastTickAt=Date.now();if(hls)vizOn(r.btn);else vizFallback(r.btn);if(window.rcOnPlayback)window.rcOnPlayback()}
  function scheduleRoomRecon(){if(cur!==id||roomUserStop||stopping)return;
   if(roomReconN>=5){fail();return}
   if(roomMediaPlaying())return;
@@ -1474,17 +1510,19 @@ function playRoom(id){var r=rooms[id];if(!r)return;
   clearRoomRecon();
   roomReconT=setTimeout(function(){roomReconT=0;if(cur!==id||roomUserStop)return;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()},wait)}
  function failSame(){if(cur!==id||roomUserStop)return;if(roomTries<2){roomTries++;if(hls){try{hls.destroy()}catch(e){}hls=null}startRoom()}else scheduleRoomRecon()}
+ function startNative(){if(cur!==id||roomUserStop)return;if(hls){try{hls.destroy()}catch(e){}hls=null}tuneStop();ra.src=url;ra.play().then(function(){ok();toEdge(6)}).catch(failSame)}
  function startRoom(){
   if(cur!==id||roomUserStop)return;
-  if(nativeHls){ra.src=url;ra.play().then(function(){ok();toEdge(6)}).catch(failSame);return}
+  if(nativeHls){startNative();return}
   loadHls(function(){if(cur!==id||roomUserStop)return;
-   if(!(window.Hls&&Hls.isSupported())){fail();return}
+   if(!(window.Hls&&Hls.isSupported())){if(ra.canPlayType("application/vnd.apple.mpegurl")){startNative();return}fail();return}
    hls=new Hls({lowLatencyMode:false,liveSyncDuration:6,liveMaxLatencyDuration:12,maxLiveSyncPlaybackRate:1,maxBufferLength:20,backBufferLength:10});
    hls.loadSource(url);hls.attachMedia(ra);tuneStart(hls);
-   hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(failSame)});
+   hls.on(Hls.Events.MANIFEST_PARSED,function(){ra.play().then(ok).catch(function(){if(isIOS&&ra.canPlayType("application/vnd.apple.mpegurl"))startNative();else failSame()})});
    hls.on(Hls.Events.ERROR,function(_,d){if(!d||!d.fatal)return;
     if(d.type===Hls.ErrorTypes.NETWORK_ERROR){try{hls.startLoad();if(!roomMediaPlaying()){roomRecovering=true;r.state="";mark()}return}catch(e){}}
     if(d.type===Hls.ErrorTypes.MEDIA_ERROR){try{hls.recoverMediaError();if(!roomMediaPlaying()){roomRecovering=true;r.state="";mark()}return}catch(e){}}
+    if(isIOS&&ra.canPlayType("application/vnd.apple.mpegurl")&&!roomMediaPlaying()){startNative();return}
     failSame()})})}
  startRoom();if(window.rcOnPlayback)window.rcOnPlayback()}
 ra.addEventListener("loadedmetadata",function(){toEdge(6)});
@@ -1497,8 +1535,8 @@ ra.addEventListener("stalled",function(){if(!(cur&&!roomUserStop&&!stopping&&roo
 ra.addEventListener("error",function(){if(!(cur&&!roomUserStop&&!stopping&&rooms[cur]))return;if(roomMediaPlaying()){clearRoomReconState();return}roomRecovering=true;rooms[cur].state="";mark()});
 setInterval(function(){if(cur&&!ra.paused)toEdge(10)},10000);
 setInterval(function(){if(!cur||roomUserStop||stopping||ra.paused||roomRecovering)return;if(roomMediaPlaying())return;if(roomLastTickAt&&Date.now()-roomLastTickAt>14000&&Math.abs((ra.currentTime||0)-roomLastTick)<0.25){roomRecovering=true;if(rooms[cur]){rooms[cur].state="";mark()}try{ra.play()}catch(e){}}},4000);
-ra.addEventListener("pause",function(){if(stopping||roomSeek||roomUserStop||roomRecovering){mark();return}if(cur&&rooms[cur]&&rooms[cur].state===""){ra.play().catch(function(){if(cur&&rooms[cur]){rooms[cur].state="قطع شد؛ دوباره بزن";mark()}})}mark()});
-ra.addEventListener("play",function(){if(cur&&rooms[cur]&&rooms[cur].state){rooms[cur].state="";mark()}else mark();if(window.rcOnPlayback)window.rcOnPlayback()});
+ra.addEventListener("pause",function(){vizStopRaf();if(stopping||roomSeek||roomUserStop||roomRecovering){mark();return}if(cur&&rooms[cur]&&rooms[cur].state===""){ra.play().catch(function(){if(cur&&rooms[cur]){rooms[cur].state="قطع شد؛ دوباره بزن";mark()}})}mark()});
+ra.addEventListener("play",function(){if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}if(cur&&rooms[cur]&&rooms[cur].state){rooms[cur].state="";mark()}else mark();if(hls&&cur&&rooms[cur])vizOn(rooms[cur].btn);else vizKick();if(window.rcOnPlayback)window.rcOnPlayback()});
 if(main)main.addEventListener("play",function(){if(cur)stopRoom();showBack=false;drawNow()});
 function add(d){var b=el("div","lrb");b.setAttribute("role","listitem");b.tabIndex=0;
  var c=el("span","lrc");c.style.background="linear-gradient(145deg,"+color(d.club||d.title||"اتاق زنده")+",#1a1040)";
@@ -1594,12 +1632,12 @@ function render(j){arList.textContent="";arFree.textContent="";var nl=local();
   if(free>0||!sw.length)row1(tt,st,src,"افزودن و پخش",free<=0,function(a){add(x.key,a)});
   else row1(tt,st,src,"جایگزین کن",false,function(a,it){chooser(x,sw,it,a)},"ar-x")})}
 function add(key,btn,out){if(btn)btn.disabled=true;say(out?"در حال جایگزینی…":"در حال افزودن…");
- if(!nativeHls){vizSetup();if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}}
+ vizMarkGesture();
  fetch(AR+(out?"/swap":"/add"),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"key="+encodeURIComponent(key)+(out?"&out="+encodeURIComponent(out):""),cache:"no-store"})
  .then(function(r){return r.json()}).then(function(j){
   if(!j||!j.ok||typeof j.id!=="string"){var m=(j&&j.msg)||(out?"جایگزینی نشد":"افزودن نشد");if(out&&j&&Array.isArray(j.swappable)){load();setTimeout(function(){say(m)},600)}else say(m);if(btn)btn.disabled=false;return}
   if(j.ready&&typeof j.url==="string"&&/^\/rooms\/[A-Za-z0-9_-]+\/index\.m3u8$/.test(j.url)){pend[j.id]={t:Date.now(),d:{id:j.id,url:j.url,title:clean(j.title,140),club:clean(j.club,60),speakers:[]}};pinOnly(j.id);say("");arPanel.hidden=true;arBtn.setAttribute("aria-expanded","false");clearTimeout(loadT);
-   if(nativeHls&&cur!==j.id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow()}else if(rooms[j.id]&&cur!==j.id)playRoom(j.id);return}
+   if((nativeHls||isIOS)&&cur!==j.id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow()}else if(rooms[j.id]&&cur!==j.id)playRoom(j.id);return}
   want=j.id;wantT=Date.now();say("اضافه شد؛ چند ثانیه صبر کنید…");fast()})
  .catch(function(){say(out?"جایگزینی نشد":"افزودن نشد");if(btn)btn.disabled=false})}
 function fast(){if(!want)return;if(rooms[want])return ready();
@@ -1607,7 +1645,7 @@ function fast(){if(!want)return;if(rooms[want])return ready();
  fetch(BASE+"/rooms/live.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(l){if(l)apply(l)}).catch(function(){})
  .then(function(){if(!want)return;if(rooms[want])ready();else setTimeout(fast,4000)})}
 function ready(){var id=want;want=null;if(!rooms[id])return;say("");arPanel.hidden=true;arBtn.setAttribute("aria-expanded","false");clearTimeout(loadT);
- if(nativeHls&&cur!==id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow();return}
+ if((nativeHls||isIOS)&&cur!==id){showBack="رادیو اضافه شد؛ روی دایره‌اش بزنید";drawNow();return}
  if(cur!==id)playRoom(id)}
 arBtn.addEventListener("click",function(){var open=arPanel.hidden;arPanel.hidden=!open;arBtn.setAttribute("aria-expanded",open?"true":"false");
  if(open){arList.textContent="";say("در حال گرفتن فهرست…");load()}else clearTimeout(loadT)});
