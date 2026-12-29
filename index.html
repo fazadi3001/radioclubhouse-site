@@ -1926,8 +1926,31 @@ paintMini();
 (function(){
 "use strict";
 if("serviceWorker" in navigator){
+  var swRefreshing=false,swReloadPending=false;
+  var swJustReloaded=false;
+  try{swJustReloaded=sessionStorage.getItem("rc_sw_reload")==="1";if(swJustReloaded)sessionStorage.removeItem("rc_sw_reload")}catch(e){}
+  function swAudioPlaying(){
+    var ids=["audio","roomAudio"],i,el;
+    for(i=0;i<ids.length;i++){el=document.getElementById(ids[i]);if(el&&!el.paused&&!el.ended)return true}
+    return false}
+  function swReloadOnce(){
+    if(swRefreshing||swJustReloaded)return;
+    if(swAudioPlaying()){swReloadPending=true;return}
+    swRefreshing=true;swReloadPending=false;
+    try{sessionStorage.setItem("rc_sw_reload","1")}catch(e){}
+    location.reload()}
+  function swReloadWhenIdle(){if(swReloadPending&&!swAudioPlaying())swReloadOnce()}
+  navigator.serviceWorker.addEventListener("controllerchange",swReloadOnce);
+  ["pause","ended"].forEach(function(ev){
+    var a=document.getElementById("audio"),r=document.getElementById("roomAudio");
+    if(a)a.addEventListener(ev,swReloadWhenIdle);
+    if(r)r.addEventListener(ev,swReloadWhenIdle)});
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("/sw.js").catch(function(){});
+    navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(function(reg){
+      function check(){try{reg.update()}catch(e){}}
+      check();
+      document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
+    }).catch(function(){});
   });
 }
 var hint=document.getElementById("installHint");
