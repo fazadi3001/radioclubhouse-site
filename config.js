@@ -35,5 +35,11 @@ window.RC_CONFIG = {
   /* Radio 24 now/next/recent + Nabard archives. Network-only; never cache stale. */
   PROGRAM_URL: "https://clubhouse-mini.tail4a3417.ts.net/rooms/program.json",
   PROGRAM_POLL_SEC: 150,
+  /* Music 24 current song. Polled only while that room is selected. Network-only. */
+  MUSIC24_NOW_URL: "https://clubhouse-mini.tail4a3417.ts.net/rooms/music24/now.json",
+  MUSIC24_NOW_POLL_SEC: 10,
+  /* Always listed first; not counted in the 6-room cap. Kept briefly if live.json omits them. */
+  PERMANENT_ROOMS: ["music24"],
+  PERMANENT_ROOM_GRACE_SEC: 180,
   TELEGRAM_URL: ""  /* PLACEHOLDER e.g. https://t.me/yourchannel */
 };
