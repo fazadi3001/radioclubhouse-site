@@ -4,7 +4,7 @@
  * music24/now.json, or the anonymous /rooms/hb ping — those go straight to
  * the network so playback and low-latency stay untouched.
  */
-var CACHE = "rc-shell-v30";
+var CACHE = "rc-shell-v31";
 var PRECACHE = [
   "/",
   "/index.html",
@@ -65,7 +65,7 @@ function isShellAsset(url) {
 }
 
 function networkFirst(request) {
-  return fetch(request).then(function (res) {
+  return fetch(request, {cache: "no-store"}).then(function (res) {
     if (res && res.ok) {
       var copy = res.clone();
       caches.open(CACHE).then(function (cache) {
