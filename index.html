@@ -215,7 +215,7 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .lrb.play.viz .lrc::after{animation:none;opacity:calc(var(--lvl)*.9);transform:scale(calc(1 + var(--lvl)*.22))}
 .lrb.play:not(.viz) .lrc{animation:lrg 1.6s ease-in-out infinite}
 @keyframes lrg{0%,100%{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--green),0 0 8px rgba(52,211,153,.4)}50%{box-shadow:0 0 0 2px var(--bg),0 0 0 6px var(--green),0 0 26px 3px rgba(52,211,153,.75)}}
-.lrn{display:block;max-width:100%;font-size:.72rem;font-weight:700;line-height:1.35;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:break-word;text-wrap:balance}
+.lrn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;max-width:100%;max-height:2.7em;font-size:.72rem;font-weight:700;line-height:1.35;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:break-word;word-break:break-word;text-wrap:balance}
 .lrb.play .lrn,.lrb.load .lrn{color:var(--green)}
 .leq{position:absolute;inset:-16px;pointer-events:none;opacity:0}
 .lrb.eq .leq{opacity:1}
@@ -243,7 +243,8 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .lrnow .m24-meta{width:100%;min-width:0}
 .lrnow .m24-title{display:block;font-size:1.22rem;font-weight:800;color:#fff;line-height:1.35;word-break:break-word}
 .lrnow .m24-sub{display:block;color:#d6ccff;font-size:.92rem;margin-top:3px;word-break:break-word}
-.lrnow .m24-title bdi,.lrnow .m24-sub bdi,.mini-t bdi,.mini-ch bdi{unicode-bidi:isolate}
+.lrnow .lr-title{display:block;margin-top:6px;font-size:1.02rem;font-weight:800;color:#fff;line-height:1.4;word-break:break-word}
+.lrnow .m24-title bdi,.lrnow .m24-sub bdi,.lrnow .lr-title bdi,.mini-t bdi,.mini-ch bdi{unicode-bidi:isolate}
 @media (min-width:700px){
  .lr-row{max-width:680px;gap:18px 12px}
  .leq i:nth-child(1){transform:rotate(0deg) translateY(-40px)}
@@ -524,7 +525,7 @@ body.lay-on [data-panel-id].pnl-collapsed>.lay-ctl{display:flex;margin:0 0 6px}
   </section>
 
   <section class="card full rooms-block" id="roomsBlock" data-panel-id="rooms" data-panel-label="اتاق‌های زنده کلاب‌هاوس" aria-label="اتاق‌های کلاب‌هاوس">
-    <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v14">
+    <div class="lr" id="liveRooms" hidden aria-label="اتاق‌های زنده" data-rc-build="rc-rooms-v15">
       <div class="lr-h">LIVE</div>
       <div class="lr-row" id="lrRow" role="list"></div>
       <div class="lrnow" id="lrNow" hidden aria-live="polite"></div>
@@ -1356,10 +1357,16 @@ function syncM24(){
  else if(m24On||m24Now||m24Timer){stopM24()}}
 function isMine(r){return /نبرد\s*اندیشه/.test((r.title||"")+" "+(r.club||""))}
 function stripBidi(s){return String(s||"").replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u200B]/g,"").trim()}
-/* Name under the circle: the club when the feed has one, otherwise the part of "NAME - title" before " - ". */
-function label(r){
+/* House/club name for the circle. Prefer live.json club; otherwise a trailing [House] in the title. */
+function houseName(r){
  var club=stripBidi(r&&r.club);
  if(club)return club;
+ var title=stripBidi(r&&r.title),m=title.match(/\[([^\[\]]{1,60})\]\s*$/);
+ return m&&stripBidi(m[1])?stripBidi(m[1]):""}
+/* Name under the circle: the house name, otherwise the previous club/title fallback. */
+function label(r){
+ var house=houseName(r);
+ if(house)return house;
  var title=stripBidi(r&&r.title);
  if(!title)return "اتاق زنده";
  var parts=title.split(/\s+[\u002D\u2010-\u2015\u2212]\s+/);
@@ -1411,10 +1418,14 @@ function drawNow(){now.textContent="";
  var r=preview||(cur&&rooms[cur]);
  if(!r&&!showBack){now.hidden=true;return}
  var top=el("div","rowx"),t=el("div");
- if(r){if(!preview)t.appendChild(document.createTextNode("🔊 "));t.appendChild(el("b",null,r.d.club||r.d.title||"اتاق زنده"));if(r.d.club&&r.d.title)t.appendChild(document.createTextNode(" — "+r.d.title));if(!preview&&visibleRoomState(r.state))t.appendChild(document.createTextNode(" · "+visibleRoomState(r.state)))}
+ var house=r?label(r.d):"";
+ var roomTitle=r?stripBidi(r.d.title):"";
+ var m24Song=!preview&&r&&cur==="music24"&&m24Now&&(m24Now.title||m24Now.artist);
+ if(r){if(!preview)t.appendChild(document.createTextNode("🔊 "));t.appendChild(el("b",null,house||roomTitle||"اتاق زنده"));if(m24Song&&r.d.club&&r.d.title)t.appendChild(document.createTextNode(" — "+r.d.title));if(!preview&&visibleRoomState(r.state))t.appendChild(document.createTextNode(" · "+visibleRoomState(r.state)))}
  else t.appendChild(document.createTextNode(String(showBack)));
  top.appendChild(t);now.appendChild(top);
- if(!preview&&r&&cur==="music24"&&m24Now&&(m24Now.title||m24Now.artist)){
+ if(r&&!m24Song&&roomTitle){var rt=el("div","lr-title");rt.appendChild(bdiAuto(roomTitle));now.appendChild(rt)}
+ if(m24Song){
   var song=el("div","m24-song"),meta=el("div","m24-meta"),sub=m24Sub(m24Now);
   if(m24Now.title){var tt=el("div","m24-title");tt.appendChild(bdiAuto(m24Now.title));meta.appendChild(tt)}
   if(sub){var aa=el("div","m24-sub");aa.appendChild(bdiAuto(sub));meta.appendChild(aa)}
@@ -1495,7 +1506,7 @@ function add(d){var b=el("div","lrb");b.setAttribute("role","listitem");b.tabInd
  var g=el("span","lrl");paintGlyph(g,roomGlyph(d));c.appendChild(g);
  var eq=el("span","leq");eq.setAttribute("aria-hidden","true");for(var ei=0;ei<8;ei++)eq.appendChild(el("i"));c.appendChild(eq);
  b.appendChild(c);b.appendChild(el("span","lrn",label(d)));
- b.title=(d.club?d.club+" — ":"")+d.title;
+ b.title=(label(d)?label(d)+" — ":"")+d.title;
  b.addEventListener("click",function(){playRoom(d.id)});
  b.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();playRoom(d.id)}});
  b.addEventListener("mouseenter",function(){previewRoom(d.id)});
@@ -1503,7 +1514,7 @@ function add(d){var b=el("div","lrb");b.setAttribute("role","listitem");b.tabInd
  b.addEventListener("focus",function(){previewRoom(d.id)});
  b.addEventListener("blur",function(){clearPreview(d.id)});
  row.appendChild(b);rooms[d.id]={d:d,btn:b,state:""};}
-function upd(r,d){r.d=d;var b=r.btn;b.querySelector(".lrn").textContent=label(d);paintGlyph(b.querySelector(".lrl"),roomGlyph(d));var old=b.querySelector(".lrt");if(old&&old.parentNode)old.parentNode.removeChild(old);b.title=(d.club?d.club+" — ":"")+d.title;if(window.rcOnPlayback)window.rcOnPlayback()}
+function upd(r,d){r.d=d;var b=r.btn;b.querySelector(".lrn").textContent=label(d);paintGlyph(b.querySelector(".lrl"),roomGlyph(d));var old=b.querySelector(".lrt");if(old&&old.parentNode)old.parentNode.removeChild(old);b.title=(label(d)?label(d)+" — ":"")+d.title;if(window.rcOnPlayback)window.rcOnPlayback()}
 function remove(id){var r=rooms[id];delete rooms[id];if(hoverId===id)hoverId=null;if(cur===id){cur=id;stopRoom("این اتاق تمام شد")}
  var b=r.btn,done=false;function gone(){if(done)return;done=true;if(b.parentNode)b.parentNode.removeChild(b);vis()}
  b.classList.add("out");b.addEventListener("animationend",gone);setTimeout(gone,600)}
