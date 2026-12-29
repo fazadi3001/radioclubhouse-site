@@ -220,7 +220,7 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .lrb.load .lri{animation:blink 1s infinite}
 .lrn{display:block;max-width:100%;font-size:.72rem;font-weight:700;line-height:1.35;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:break-word;text-wrap:balance}
 .lrb.play .lrn,.lrb.load .lrn{color:var(--green)}
-.lrnow{margin:8px 4px 0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(52,211,153,.3);font-size:.78rem;line-height:1.5}
+.lrnow{margin:8px 4px 0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(52,211,153,.3);font-size:.78rem;line-height:1.5;scroll-margin-bottom:96px}
 .lrnow b{color:var(--green)}.lrnow .sp{display:block;color:#d6ccff;font-size:.72rem;margin-top:2px;word-break:break-word}
 .lrnow .rowx{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .lrnow .m24-song{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px;text-align:center}
@@ -241,6 +241,9 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
  .lrc{width:52px;height:52px;font-size:1.1rem}
  .lrb.play .lrc,.lrb.load .lrc{width:60px;height:60px;font-size:1.25rem}
  .lrn{font-size:.68rem}
+}
+@media (max-width:760px){
+ .lrnow .m24-art{width:min(132px,40vw)}
 }
 /* addradio 20261214: «افزودن رادیو» */
 .ar{margin:-6px 0 12px;text-align:center}
@@ -1385,6 +1388,16 @@ function initial(r){var g=graphemes(label(r)),i;for(i=0;i<g.length;i++)if(!skipG
 function paintGlyph(node,ch){if(!node)return;node.textContent=ch;node.classList.toggle("ar",/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(ch));node.classList.toggle("emo",ch==="🎵"||ch==="📻")}
 function roomGlyph(d){if(d&&d.id==="music24")return "🎵";if(d&&d.id==="radio24")return "📻";return initial(d)}
 function bdiAuto(text){var n=el("bdi",null,text);n.setAttribute("dir","auto");return n}
+var m24Img=null,m24ImgUrl="";
+function m24ArtNode(){
+ var art=el("div","m24-art");
+ if(m24Now&&m24Now.artwork){
+  if(!m24Img){m24Img=document.createElement("img");m24Img.alt="";
+   m24Img.addEventListener("error",function(){if(m24Img&&m24Img.parentNode){var box=m24Img.parentNode;box.textContent="";box.appendChild(el("span","m24-ph","🎵"))}})}
+  if(m24ImgUrl!==m24Now.artwork){m24ImgUrl=m24Now.artwork;m24Img.src=m24Now.artwork}
+  art.appendChild(m24Img)}
+ else art.appendChild(el("span","m24-ph","🎵"));
+ return art}
 function drawNow(){now.textContent="";
  var preview=hoverId&&rooms[hoverId]&&hoverId!==cur?rooms[hoverId]:null;
  var r=preview||(cur&&rooms[cur]);
@@ -1394,13 +1407,8 @@ function drawNow(){now.textContent="";
  else t.appendChild(document.createTextNode(String(showBack)));
  top.appendChild(t);now.appendChild(top);
  if(!preview&&r&&cur==="music24"&&m24Now&&(m24Now.title||m24Now.artist)){
-  var song=el("div","m24-song"),art=el("div","m24-art"),meta=el("div","m24-meta"),sub=m24Sub(m24Now);
-  if(m24Now.artwork){
-   var img=document.createElement("img");img.alt="";img.src=m24Now.artwork;
-   img.addEventListener("error",function(){art.textContent="";art.appendChild(el("span","m24-ph","🎵"))});
-   art.appendChild(img)}
-  else art.appendChild(el("span","m24-ph","🎵"));
-  song.appendChild(art);
+  var song=el("div","m24-song"),meta=el("div","m24-meta"),sub=m24Sub(m24Now);
+  song.appendChild(m24ArtNode());
   if(m24Now.title){var tt=el("div","m24-title");tt.appendChild(bdiAuto(m24Now.title));meta.appendChild(tt)}
   if(sub){var aa=el("div","m24-sub");aa.appendChild(bdiAuto(sub));meta.appendChild(aa)}
   song.appendChild(meta);now.appendChild(song)}
