@@ -220,9 +220,14 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .lrb.load .lri{animation:blink 1s infinite}
 .lrn{display:block;max-width:100%;font-size:.72rem;font-weight:700;line-height:1.35;white-space:normal;overflow:visible;overflow-wrap:break-word;word-break:break-word;text-wrap:balance}
 .lrb.play .lrn,.lrb.load .lrn{color:var(--green)}
-.lrnow{margin:8px 4px 0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(52,211,153,.3);font-size:.78rem;line-height:1.5}
+.lrnow{margin:8px 4px 0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(52,211,153,.3);font-size:.78rem;line-height:1.5;scroll-margin-bottom:96px}
 .lrnow b{color:var(--green)}.lrnow .sp{display:block;color:#d6ccff;font-size:.72rem;margin-top:2px;word-break:break-word}
 .lrnow .rowx{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lrnow .m24-song{display:block;margin-top:8px;text-align:center}
+.lrnow .m24-meta{width:100%;min-width:0}
+.lrnow .m24-title{display:block;font-size:1.22rem;font-weight:800;color:#fff;line-height:1.35;word-break:break-word}
+.lrnow .m24-sub{display:block;color:#d6ccff;font-size:.92rem;margin-top:3px;word-break:break-word}
+.lrnow .m24-title bdi,.lrnow .m24-sub bdi,.mini-t bdi,.mini-ch bdi{unicode-bidi:isolate}
 @media (min-width:700px){
  .lr-row{max-width:680px;gap:16px 14px}
  .lrb{flex-basis:calc((100% - 28px) / 3);width:calc((100% - 28px) / 3);max-width:calc((100% - 28px) / 3)}
@@ -1024,8 +1029,8 @@ new MutationObserver(function(){
 <div class="mini" id="miniPlayer" hidden>
   <div class="mini-in">
     <button type="button" class="mini-meta" id="miniMeta">
-      <span class="mini-ch" id="miniCh">نبرد اندیشه ها</span>
-      <span class="mini-t" id="miniTitle">Radio Clubhouse</span>
+      <span class="mini-ch" id="miniCh" dir="auto">نبرد اندیشه ها</span>
+      <span class="mini-t" id="miniTitle" dir="auto">Radio Clubhouse</span>
     </button>
     <button type="button" class="mini-btn" id="miniPlay" aria-label="پخش یا توقف">▶</button>
     <button type="button" class="mini-btn mute" id="miniMute" aria-label="قطع یا وصل صدا">صدا</button>
@@ -1034,7 +1039,7 @@ new MutationObserver(function(){
 </div>
 <div class="rc-toast" id="rcToast" hidden></div>
 
-<script src="config.js?v=24"></script>
+<script src="config.js?v=26"></script>
 <script>
 (function(){
 "use strict";
@@ -1270,6 +1275,60 @@ var box=$("liveRooms"),row=$("lrRow"),now=$("lrNow"),ra=$("roomAudio"),main=$("a
 var COLORS=["#8b5cf6","#ec4899","#06b6d4","#f59e0b","#10b981","#ef4444","#6366f1","#14b8a6"];
 function color(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return COLORS[h%COLORS.length]}
 var rooms={},cur=null,hoverId=null,hls=null,showBack=false,MAX_ROOMS=6,onUi=null,polledOnce=false;
+/* Music 24 now-playing: poll only while that room is selected. */
+var M24_URL=cfg.MUSIC24_NOW_URL||(BASE+"/rooms/music24/now.json");
+var M24_POLL=Math.max(8,cfg.MUSIC24_NOW_POLL_SEC||10)*1000;
+var M24_STALE=120;
+var m24Now=null,m24On=false,m24Timer=0,m24Seq=0,m24Abort=null,m24OkAt=0;
+window.rcMusic24Now=null;
+function m24UpdatedSec(v){var n=parseInt(v,10);if(!(n>0))return 0;if(n>1e12)n=Math.floor(n/1000);return n}
+function resolveArt(u){
+ u=clean(u,500);if(!u)return "";
+ try{var abs=new URL(u,(BASE||"https://clubhouse-mini.tail4a3417.ts.net")+"/");if(abs.protocol!=="https:"&&abs.protocol!=="http:")return "";return abs.href}catch(e){return ""}}
+function m24Sub(n){if(!n)return "";if(n.artist&&n.album)return n.artist+" — "+n.album;return n.artist||n.album||""}
+function parseM24(j){
+ if(!j||typeof j!=="object")return null;
+ var title=clean(j.title,140),artist=clean(j.artist,140),album=clean(j.album,140),track=clean(j.track,200),artwork=resolveArt(j.artwork);
+ if(!title&&!artist&&track){
+  var parts=track.split(/\s+[—–\-]\s+/);
+  if(parts.length>=2){title=clean(parts[0],140);artist=clean(parts.slice(1).join(" — "),140)}
+  else title=track}
+ if(!title&&!artist)return null;
+ var updated=m24UpdatedSec(j.updated);
+ if(updated){var age=(Date.now()/1000)-updated;if(age>M24_STALE)return null}
+ return{title:title,artist:artist,album:album,artwork:artwork,track:track||((title&&artist)?(title+" — "+artist):(title||artist)),updated:updated}}
+function publishM24(){window.rcMusic24Now=m24Now;if(window.rcOnPlayback)window.rcOnPlayback()}
+function clearM24Timer(){if(m24Timer){clearTimeout(m24Timer);m24Timer=0}if(m24Abort){try{m24Abort.abort()}catch(e){}m24Abort=null}}
+function stopM24(){
+ m24On=false;m24Seq++;clearM24Timer();m24OkAt=0;
+ if(m24Now){m24Now=null;publishM24()}
+ else window.rcMusic24Now=null}
+function pollM24(){
+ if(cur!=="music24"||!M24_URL){stopM24();return}
+ var seq=++m24Seq;clearM24Timer();
+ var c=window.AbortController?new AbortController():null;m24Abort=c;
+ var t=setTimeout(function(){if(c)c.abort()},8000);
+ fetch(M24_URL,{cache:"no-store",credentials:"omit",signal:c?c.signal:undefined})
+ .then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})
+ .then(function(j){
+  if(seq!==m24Seq||cur!=="music24")return;
+  var next=parseM24(j),prev=m24Now;
+  m24OkAt=Date.now();
+  m24Now=next;
+  if((!prev&&next)||(prev&&!next)||(prev&&next&&(prev.title!==next.title||prev.artist!==next.artist||prev.album!==next.album||prev.artwork!==next.artwork))){publishM24();drawNow()}
+  else publishM24()})
+ .catch(function(){
+  clearTimeout(t);
+  if(seq!==m24Seq||cur!=="music24")return;
+  if(m24Now&&m24OkAt&&Date.now()-m24OkAt>M24_STALE*1000){m24Now=null;publishM24();drawNow()}})
+ .then(function(){
+  if(seq!==m24Seq)return;
+  m24Abort=null;
+  if(cur==="music24")m24Timer=setTimeout(pollM24,document.hidden?M24_POLL*2:M24_POLL);
+  else stopM24()})}
+function syncM24(){
+ if(cur==="music24"&&M24_URL){if(m24On)return;m24On=true;pollM24()}
+ else if(m24On||m24Now||m24Timer){stopM24()}}
 function isMine(r){return /نبرد\s*اندیشه/.test((r.title||"")+" "+(r.club||""))}
 function stripBidi(s){return String(s||"").replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u200B]/g,"").trim()}
 /* Name under the circle: the club when the feed has one, otherwise the part of "NAME - title" before " - ". */
@@ -1315,8 +1374,9 @@ function skipGrapheme(g){
   else if(!ignorable)keep=true}
  return !keep}
 function initial(r){var g=graphemes(label(r)),i;for(i=0;i<g.length;i++)if(!skipGrapheme(g[i]))return g[i];return "🎙"}
-function paintGlyph(node,ch){if(!node)return;node.textContent=ch;node.classList.toggle("ar",/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(ch));node.classList.toggle("emo",ch==="🎵")}
-function roomGlyph(d){if(d&&d.id==="music24")return "🎵";return initial(d)}
+function paintGlyph(node,ch){if(!node)return;node.textContent=ch;node.classList.toggle("ar",/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(ch));node.classList.toggle("emo",ch==="🎵"||ch==="📻")}
+function roomGlyph(d){if(d&&d.id==="music24")return "🎵";if(d&&d.id==="radio24")return "📻";return initial(d)}
+function bdiAuto(text){var n=el("bdi",null,text);n.setAttribute("dir","auto");return n}
 function drawNow(){now.textContent="";
  var preview=hoverId&&rooms[hoverId]&&hoverId!==cur?rooms[hoverId]:null;
  var r=preview||(cur&&rooms[cur]);
@@ -1325,12 +1385,17 @@ function drawNow(){now.textContent="";
  if(r){if(!preview)t.appendChild(document.createTextNode("🔊 "));t.appendChild(el("b",null,r.d.club||r.d.title||"اتاق زنده"));if(r.d.club&&r.d.title)t.appendChild(document.createTextNode(" — "+r.d.title));if(!preview&&r.state)t.appendChild(document.createTextNode(" · "+r.state))}
  else t.appendChild(document.createTextNode(String(showBack)));
  top.appendChild(t);now.appendChild(top);
+ if(!preview&&r&&cur==="music24"&&m24Now&&(m24Now.title||m24Now.artist)){
+  var song=el("div","m24-song"),meta=el("div","m24-meta"),sub=m24Sub(m24Now);
+  if(m24Now.title){var tt=el("div","m24-title");tt.appendChild(bdiAuto(m24Now.title));meta.appendChild(tt)}
+  if(sub){var aa=el("div","m24-sub");aa.appendChild(bdiAuto(sub));meta.appendChild(aa)}
+  song.appendChild(meta);now.appendChild(song)}
  if(!preview&&r&&r.d.speakers&&r.d.speakers.length)now.appendChild(el("span","sp","🎤 روی استیج: "+r.d.speakers.join("، ")));
  now.hidden=false;if(onUi)onUi()}
 function previewRoom(id){if(!rooms[id])return;hoverId=id;drawNow()}
 function clearPreview(id){if(hoverId!==id)return;hoverId=null;drawNow()}
 function mark(){for(var id in rooms){var b=rooms[id].btn;b.classList.toggle("play",id===cur&&rooms[id].state==="");b.classList.toggle("load",id===cur&&rooms[id].state!=="");
- b.querySelector(".lri").textContent=id===cur?(rooms[id].state===""?"❚❚":"…"):"▶";b.setAttribute("aria-pressed",id===cur?"true":"false")}drawNow()}
+ b.querySelector(".lri").textContent=id===cur?(rooms[id].state===""?"❚❚":"…"):"▶";b.setAttribute("aria-pressed",id===cur?"true":"false")}drawNow();syncM24()}
 var stopping=false,roomSeek=false,roomTries=0,roomReconN=0,roomReconT=0,roomLastTick=0,roomLastTickAt=0,roomRecovering=false,roomUserStop=false;
 /* live-sync tuning for room audio (single-level HLS): 6 s live-sync target + gentle 1.06x catch-up only while the buffer is healthy (>4.2 s) and there was no stall in the last 30 s */
 var tuneT=0,tuneW=null;
@@ -1418,12 +1483,33 @@ function vis(){box.hidden=!row.children.length;if(box.hidden&&showBack){showBack
 var pend={};function withPend(l){var t=Date.now(),have={},id;l.forEach(function(x){if(x&&x.id)have[x.id]=1});for(id in pend){if(have[id]||t-pend[id].t>120000){delete pend[id];continue}l=l.concat([pend[id].d])}return l}
 var pins=[],overflow=[],lastList=[];try{pins=JSON.parse(sessionStorage.getItem("rc_pins")||"[]").filter(function(s){return typeof s==="string"&&/^[A-Za-z0-9_-]{6,40}$/.test(s)}).slice(0,3)}catch(e){pins=[]}
 function reorder(l){if(!pins.length)return l;var ids={};l.forEach(function(x){if(x&&x.id)ids[x.id]=1});var np=pins.filter(function(p){return ids[p]});if(np.length!==pins.length){pins=np;try{sessionStorage.setItem("rc_pins",JSON.stringify(pins))}catch(e){}}if(!pins.length)return l;var a=[],b=[],m=[];l.forEach(function(x){if(x&&x.id==="mavara")m.push(x);else if(x&&pins.indexOf(x.id)>=0)a.push(x);else b.push(x)});a.sort(function(x,y){return pins.indexOf(x.id)-pins.indexOf(y.id)});return m.concat(a,b)}
-function apply(list){var seen={},n=0;lastList=withPend(Array.isArray(list)?list:[]);overflow=[];list=reorder(lastList);
- (Array.isArray(list)?list:[]).forEach(function(x){if(!x||typeof x.id!=="string"||!/^[A-Za-z0-9_-]{6,40}$/.test(x.id)||typeof x.url!=="string"||!/^\/rooms\/[A-Za-z0-9_-]+\/index\.m3u8$/.test(x.url))return;
-  var d={id:x.id,url:x.url,title:clean(x.title,140),club:clean(x.club,60),speakers:(Array.isArray(x.speakers)?x.speakers:[]).slice(0,12).map(function(s){return clean(s,40)}).filter(Boolean)};
-  if(isMine(d))return;if(n>=MAX_ROOMS){overflow.push(d);return}n++;seen[d.id]=1;if(rooms[d.id])upd(rooms[d.id],d);else add(d)});
+var PERM=(Array.isArray(cfg.PERMANENT_ROOMS)?cfg.PERMANENT_ROOMS:[]).filter(function(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{6,40}$/.test(id)});
+var PERM_GRACE=Math.max(60,cfg.PERMANENT_ROOM_GRACE_SEC||180)*1000;
+var permCache={};
+function isPerm(id){return PERM.indexOf(id)>=0}
+function permFallback(id){var title=id==="music24"?"موزیک ۲۴":id;return{id:id,url:"/rooms/"+id+"/index.m3u8",title:title,club:id==="music24"?"موزیک ۲۴":"",speakers:[]}}
+function withPermanent(list){
+ list=Array.isArray(list)?list.slice():[];
+ var found={},rest=[],now=Date.now(),i,x,id;
+ for(i=0;i<list.length;i++){x=list[i];if(x&&isPerm(x.id)){found[x.id]=x;permCache[x.id]={t:now,raw:x}}else rest.push(x)}
+ var front=[];
+ for(i=0;i<PERM.length;i++){id=PERM[i];
+  if(found[id])front.push(found[id]);
+  else if(permCache[id]&&now-permCache[id].t<=PERM_GRACE)front.push(permCache[id].raw);
+  else front.push(permFallback(id))}
+ return front.concat(rest)}
+function placePermanentFirst(){var i,id;for(i=PERM.length-1;i>=0;i--){id=PERM[i];if(rooms[id]&&rooms[id].btn&&rooms[id].btn.parentNode===row)row.insertBefore(rooms[id].btn,row.firstChild)}}
+function roomFrom(x){if(!x||typeof x.id!=="string"||!/^[A-Za-z0-9_-]{6,40}$/.test(x.id)||typeof x.url!=="string"||!/^\/rooms\/[A-Za-z0-9_-]+\/index\.m3u8$/.test(x.url))return null;
+ return{id:x.id,url:x.url,title:clean(x.title,140),club:clean(x.club,60),speakers:(Array.isArray(x.speakers)?x.speakers:[]).slice(0,12).map(function(s){return clean(s,40)}).filter(Boolean)}}
+function apply(list){var seen={},n=0;lastList=withPend(Array.isArray(list)?list:[]);overflow=[];list=withPermanent(reorder(lastList));
+ (Array.isArray(list)?list:[]).forEach(function(x){var d=roomFrom(x);if(!d)return;
+  if(isMine(d))return;
+  if(isPerm(d.id)){seen[d.id]=1;if(rooms[d.id])upd(rooms[d.id],d);else add(d);return}
+  if(n>=MAX_ROOMS){overflow.push(d);return}n++;seen[d.id]=1;if(rooms[d.id])upd(rooms[d.id],d);else add(d)});
  for(var id in rooms)if(!seen[id]&&!rooms[id].btn.classList.contains("out"))remove(id);
+ placePermanentFirst();
  polledOnce=true;vis();drawNow();if(onUi)onUi()}
+(function bootPermanent(){withPermanent([]).forEach(function(x){var d=roomFrom(x);if(!d||rooms[d.id])return;add(d)});placePermanentFirst();vis()})();
 function poll(){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},8000);
  fetch(BASE+"/rooms/live.json",{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})
  .then(apply).catch(function(){clearTimeout(t)}).then(function(){setTimeout(poll,document.hidden&&!cur?POLL*3:POLL)})}
@@ -1605,9 +1691,13 @@ function currentMute(){if(cur)return !!ra.muted;if(main)return !!main.muted;retu
 function setMute(on){try{ra.muted=!!on}catch(e){}try{if(main)main.muted=!!on}catch(e2){}if(window.rcOnPlayback)window.rcOnPlayback()}
 window.rcControl={
  state:function(){
-  if(cur&&rooms[cur]){var d=rooms[cur].d,live=d.title||label(d);
+  if(cur&&rooms[cur]){var d=rooms[cur].d,live=d.title||label(d),artist="",album="",artwork="",sub="";
    if((cur==="radio24"||/رادیو\s*۲۴|رادیو\s*24/.test((d.club||"")+" "+(d.title||"")))&&window.rcRadio24Title)live=window.rcRadio24Title;
-   return{kind:"room",id:cur,channel:d.club||label(d),title:live,playing:!ra.paused&&!roomUserStop,muted:!!ra.muted}}
+   if(cur==="music24"){
+    var n=window.rcMusic24Now;
+    if(n&&(n.title||n.artist)){live=n.title||n.artist;artist=n.artist||"";album=n.album||"";artwork=n.artwork||"";sub=n.artist&&n.album?(n.artist+" — "+n.album):(n.artist||n.album||"")}
+    else live=d.club||d.title||label(d)||"موزیک ۲۴"}
+   return{kind:"room",id:cur,channel:d.club||label(d)||(cur==="music24"?"موزیک ۲۴":"اتاق زنده"),title:live,artist:artist,album:album,artwork:artwork,sub:sub,playing:!ra.paused&&!roomUserStop,muted:!!ra.muted}}
   if(window.rcMain&&window.rcMain.active())return{kind:"main",id:"nabard",channel:"نبرد اندیشه ها",title:window.rcMain.title(),playing:window.rcMain.playing(),muted:!!(main&&main.muted)};
   var nt=$("nowTitle");return{kind:"idle",id:"nabard",channel:"نبرد اندیشه ها",title:(nt&&nt.textContent)||"Radio Clubhouse",playing:false,muted:currentMute()}},
  play:function(){if(cur&&rooms[cur]){roomUserStop=false;if(ra.paused)ra.play().catch(function(){var id=cur;stopRoom();if(rooms[id])playRoom(id)});return}if(window.rcMain)window.rcMain.play()},
@@ -1725,8 +1815,12 @@ var mini=$("miniPlayer"),miniOn=false,hero=$("hero");
 function ctrl(){return window.rcControl}
 function paintMini(){
  var s=ctrl()?ctrl().state():{channel:"نبرد اندیشه ها",title:($("nowTitle")&&$("nowTitle").textContent)||"",playing:false,muted:false};
- if($("miniCh"))$("miniCh").textContent=s.channel||"نبرد اندیشه ها";
- if($("miniTitle"))$("miniTitle").textContent=s.title||"";
+ var song=s.id==="music24"&&(s.artist||s.album||s.artwork|| (s.title&&s.channel&&s.title!==s.channel));
+ var line=s.title||"";
+ if(song){line=s.sub||s.artist||""}
+ else if(s.artist&&s.title&&s.title.indexOf(s.artist)===-1)line=s.title+" — "+s.artist;
+ if($("miniCh")){$("miniCh").textContent=song?(s.title||s.channel||"موزیک ۲۴"):(s.channel||"نبرد اندیشه ها");$("miniCh").setAttribute("dir","auto")}
+ if($("miniTitle")){$("miniTitle").textContent=line;$("miniTitle").setAttribute("dir","auto")}
  if($("miniPlay"))$("miniPlay").textContent=s.playing?"❚❚":"▶";
  if($("miniMute"))$("miniMute").textContent=s.muted?"بی‌صدا":"صدا";
  if($("miniPlay"))$("miniPlay").setAttribute("aria-label",s.playing?"توقف":"پخش");
@@ -1752,8 +1846,12 @@ function syncMedia(s){
  s=s||(ctrl()?ctrl().state():null);if(!s)return;
  try{
   var title=s.title||s.channel||"نبرد اندیشه ها";
-  if(s.channel&&s.title&&s.title.indexOf(s.channel)===-1)title=s.channel+" — "+s.title;
-  navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:"رادیو کلاب هاوس",album:"Radio Clubhouse Live",artwork:ART});
+  var artist=s.artist||"رادیو کلاب هاوس";
+  var album=s.album||s.channel||"Radio Clubhouse Live";
+  var artwork=ART;
+  if(!s.artist&&s.channel&&s.title&&s.title.indexOf(s.channel)===-1)title=s.channel+" — "+s.title;
+  if(s.artwork)artwork=[{src:s.artwork,sizes:"512x512",type:/\.png(\?|$)/i.test(s.artwork)?"image/png":"image/jpeg"}].concat(ART);
+  navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:artist,album:album,artwork:artwork});
   navigator.mediaSession.playbackState=s.playing?"playing":"paused";
  }catch(e){}}
 function bindMedia(){
