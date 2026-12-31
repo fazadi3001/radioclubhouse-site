@@ -374,6 +374,8 @@ body.lay-dragging .lay-handle{cursor:grabbing}
 .lay-drag{opacity:.72}
 /* panel minimize — visible outside layout edit; compact header when collapsed */
 .pnl-bar{display:flex;align-items:center;gap:8px;min-height:28px;min-width:0;margin:0 0 8px}
+[data-panel-id].pnl-collapsed{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+[data-panel-id].pnl-collapsed button,[data-panel-id].pnl-collapsed a{cursor:pointer}
 .pnl-title{display:none;flex:1;min-width:0;font-size:.86rem;font-weight:800;color:var(--text);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pnl-min{margin-inline-start:auto;flex:0 0 auto;width:28px;height:28px;border:1px solid rgba(164,156,196,.35);border-radius:8px;background:rgba(0,0,0,.28);color:#cfc6ee;font:inherit;font-size:1.05rem;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}
 .pnl-min:hover{color:var(--text);border-color:rgba(34,211,238,.5)}
@@ -821,6 +823,71 @@ function applyCollapsed(ids){
 }
 ensureMinBars();
 applyCollapsed(readCollapsed());
+function isPanelControl(node){
+  var el=node;
+  if(el&&el.nodeType===3) el=el.parentNode;
+  if(!el||!el.closest) return false;
+  return !!el.closest("button, a, input, select, textarea, label, summary, [role='button'], .pnl-min, .lay-ctl, .lay-handle");
+}
+function collapsedTapZone(panel, target){
+  if(!panel||!target||!panel.contains(target)) return false;
+  if(!panel.classList.contains("pnl-collapsed")) return false;
+  if(document.body.classList.contains("lay-on")||document.body.classList.contains("lay-dragging")) return false;
+  if(isPanelControl(target)) return false;
+  return true;
+}
+function bindCollapsedOpen(panel){
+  var startX=0, startY=0, startAt=0, tracking=false, moved=false, ignoreClickUntil=0;
+  if(!panel||panel.getAttribute("data-pnl-tap")==="1") return;
+  panel.setAttribute("data-pnl-tap","1");
+  function openCollapsed(){
+    if(!panel.classList.contains("pnl-collapsed")) return;
+    setCollapsed(panel, false, true);
+  }
+  panel.addEventListener("touchstart", function(e){
+    if(!panel.classList.contains("pnl-collapsed")||!e.touches||e.touches.length!==1){tracking=false;return}
+    startX=e.touches[0].clientX;
+    startY=e.touches[0].clientY;
+    startAt=Date.now();
+    moved=false;
+    tracking=true;
+  }, {passive:true});
+  panel.addEventListener("touchmove", function(e){
+    var t;
+    if(!tracking||!e.touches||!e.touches.length) return;
+    t=e.touches[0];
+    if(Math.abs(t.clientX-startX)>12||Math.abs(t.clientY-startY)>12) moved=true;
+  }, {passive:true});
+  panel.addEventListener("touchend", function(e){
+    var touch, target;
+    if(!tracking) return;
+    tracking=false;
+    if(moved||Date.now()-startAt>450) return;
+    touch=e.changedTouches&&e.changedTouches[0];
+    if(!touch) return;
+    target=document.elementFromPoint(touch.clientX, touch.clientY)||e.target;
+    if(!collapsedTapZone(panel, target)) return;
+    ignoreClickUntil=Date.now()+550;
+    if(e.cancelable) e.preventDefault();
+    openCollapsed();
+  }, {passive:false});
+  panel.addEventListener("touchcancel", function(){tracking=false;moved=false},{passive:true});
+  panel.addEventListener("click", function(e){
+    if(Date.now()<ignoreClickUntil){
+      e.preventDefault();
+      return;
+    }
+    if(!collapsedTapZone(panel, e.target)) return;
+    openCollapsed();
+  });
+}
+(function(){
+  var k, node;
+  for(k=0;k<root.children.length;k++){
+    node=root.children[k];
+    if(node.getAttribute&&node.getAttribute("data-panel-id")) bindCollapsedOpen(node);
+  }
+})();
 function isShown(node){
   if(!node||!node.getAttribute||!node.getAttribute("data-panel-id")) return false;
   if(node.hidden) return false;
