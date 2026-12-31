@@ -80,16 +80,17 @@ h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;display:flex;align-items:ce
 .ck-bar{--ck-h:80px;position:relative;height:var(--ck-h);background:#050507;border-top:calc(var(--ck-h) * 3 / 64) solid #F1C117;border-radius:0;overflow:hidden;direction:ltr}
 .ck-view{height:100%;overflow:hidden}
 .ck-track{display:flex;align-items:stretch;width:max-content;height:100%;will-change:transform}
-.ck-cell{position:relative;flex:0 0 calc(var(--ck-h) * 803 / 64);width:calc(var(--ck-h) * 803 / 64);height:100%;display:flex;align-items:center;justify-content:flex-end;gap:0;padding:0 calc(var(--ck-h) * 34 / 64);box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif;white-space:nowrap}
-.ck-cell:before{content:"";position:absolute;left:0;top:50%;width:calc(var(--ck-h) * 4 / 64);height:calc(var(--ck-h) * 40 / 64);margin-top:calc(var(--ck-h) * -20 / 64);border-radius:2px;background:#6E6028}
-.ck-cond,.ck-temp,.ck-time,.ck-city{display:block;overflow:hidden;text-align:right;line-height:1}
-.ck-cond{width:calc(var(--ck-h) * 162 / 64);margin-right:calc(var(--ck-h) * 14 / 64);color:#D6DEE8;font-weight:700;font-size:calc(var(--ck-h) * 36 / 64)}
-.ck-ico{flex:0 0 calc(var(--ck-h) * 48 / 64);width:calc(var(--ck-h) * 48 / 64);height:calc(var(--ck-h) * 48 / 64);margin-right:calc(var(--ck-h) * 10 / 64);display:flex;align-items:center;justify-content:center}
+.ck-cell{position:relative;flex:0 0 auto;width:max-content;height:100%;display:flex;align-items:center;justify-content:flex-start;gap:calc(var(--ck-h) * 14 / 64);padding:0 calc(var(--ck-h) * 28 / 64) 0 calc(var(--ck-h) * 22 / 64);box-sizing:border-box;font-family:Vazirmatn,Tahoma,sans-serif;white-space:nowrap}
+.ck-cell:before{content:"";position:absolute;left:0;top:50%;width:max(2px,calc(var(--ck-h) * 4 / 64));height:calc(var(--ck-h) * 40 / 64);margin-top:calc(var(--ck-h) * -20 / 64);border-radius:2px;background:#6E6028}
+.ck-cond,.ck-temp,.ck-time,.ck-city{display:block;flex:0 0 auto;width:max-content;min-width:max-content;overflow:visible;white-space:nowrap;text-align:right;line-height:1.15}
+.ck-cond{color:#D6DEE8;font-weight:700;font-size:calc(var(--ck-h) * 36 / 64)}
+.ck-ico{flex:0 0 calc(var(--ck-h) * 48 / 64);width:calc(var(--ck-h) * 48 / 64);height:calc(var(--ck-h) * 48 / 64);display:flex;align-items:center;justify-content:center}
 .ck-ico svg{width:100%;height:100%;display:block}
-.ck-temp{width:calc(var(--ck-h) * 88 / 64);margin-right:calc(var(--ck-h) * 22 / 64);color:#fff;font-weight:800;font-size:calc(var(--ck-h) * 50 / 64);unicode-bidi:isolate;direction:ltr}
-.ck-time{width:calc(var(--ck-h) * 113 / 64);margin-right:calc(var(--ck-h) * 18 / 64);color:#F8F8F4;font-weight:900;font-size:calc(var(--ck-h) * 54 / 64);unicode-bidi:isolate;direction:ltr;font-variant-numeric:tabular-nums}
-.ck-city{width:calc(var(--ck-h) * 188 / 64);color:#F1C117;font-weight:800;font-size:calc(var(--ck-h) * 46 / 64)}
-.ck-cell.no-wx .ck-cond,.ck-cell.no-wx .ck-ico,.ck-cell.no-wx .ck-temp{visibility:hidden}
+.ck-temp{color:#fff;font-weight:800;font-size:calc(var(--ck-h) * 50 / 64)}
+.ck-time{color:#F8F8F4;font-weight:900;font-size:calc(var(--ck-h) * 54 / 64 * 0.9);font-variant-numeric:tabular-nums}
+.ck-city{color:#F1C117;font-weight:800;font-size:calc(var(--ck-h) * 46 / 64)}
+.ck-time bdi,.ck-temp bdi{unicode-bidi:isolate;direction:ltr}
+.ck-cell.no-wx .ck-cond,.ck-cell.no-wx .ck-ico,.ck-cell.no-wx .ck-temp{display:none}
 @media (max-width:420px){.clocks{padding-bottom:15px}.ck-bar{--ck-h:64px}.panels>.clocks-top{margin:0}}
 #clocks.pnl-collapsed{padding-bottom:8px}
 #clocks.pnl-collapsed>.ck-bar{display:block!important;--ck-h:28px;height:28px;margin-top:6px}
@@ -1140,19 +1141,19 @@ function tempOf(n){
  var r=Math.round(n),sign=r<0?"−":"";
  return sign+fa(Math.abs(r))+"°"}
 function cellHtml(c,i){
- return '<div class="ck-cell no-wx" data-i="'+i+'"><span class="ck-cond"></span><span class="ck-ico"></span><span class="ck-temp"></span><span class="ck-time"></span><span class="ck-city">'+c.n+'</span></div>'}
+ return '<div class="ck-cell no-wx" data-i="'+i+'"><span class="ck-cond"></span><span class="ck-ico"></span><span class="ck-temp"><bdi dir="ltr"></bdi></span><span class="ck-time"><bdi dir="ltr"></bdi></span><span class="ck-city">'+c.n+'</span></div>'}
 function build(){
  var html="",i;for(i=0;i<CITIES.length;i++)html+=cellHtml(CITIES[i],i);
  track.innerHTML=html+html;paintTimes();paintWx()}
 function paintTimes(){
  var cells=track.querySelectorAll(".ck-cell"),i,c;
- for(i=0;i<cells.length;i++){c=CITIES[i%CITIES.length];cells[i].querySelector(".ck-time").textContent=timeOf(c.tz)}}
+ for(i=0;i<cells.length;i++){c=CITIES[i%CITIES.length];cells[i].querySelector(".ck-time bdi").textContent=timeOf(c.tz)}}
 function paintWx(){
  var cells=track.querySelectorAll(".ck-cell"),i,c,w,cell;
  for(i=0;i<cells.length;i++){c=CITIES[i%CITIES.length];w=wx[c.tz];cell=cells[i];
   if(!w){cell.classList.add("no-wx");continue}
   cell.classList.remove("no-wx");
-  cell.querySelector(".ck-temp").textContent=tempOf(w.t);
+  cell.querySelector(".ck-temp bdi").textContent=tempOf(w.t);
   cell.querySelector(".ck-cond").textContent=condOf(w.code);
   cell.querySelector(".ck-ico").innerHTML=iconSvg(w.code,w.day)}}
 function saveWx(){try{localStorage.setItem("rc_clock_wx",JSON.stringify({t:Date.now(),wx:wx}))}catch(e){}}
@@ -1178,7 +1179,9 @@ function step(ts){
  raf=requestAnimationFrame(step)}
 build();loadCache();paintWx();loadWx();
 setInterval(paintTimes,1000);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){paintTimes();paintWx()}).catch(function(){});
 raf=requestAnimationFrame(step);
+window.rcClockForceTime=function(text){var cells=track.querySelectorAll(".ck-time bdi"),i;for(i=0;i<cells.length;i++)cells[i].textContent=text};
 })();
 
 /* room link */
