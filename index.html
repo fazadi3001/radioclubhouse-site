@@ -386,6 +386,11 @@ body.lay-dragging .lay-handle{cursor:grabbing}
 .hero>.pnl-bar{margin:0 0 10px}
 [data-panel-id].pnl-collapsed{padding:8px 12px}
 .hero.pnl-collapsed{padding:10px 14px;border-radius:18px}
+.hero-mini{display:none;align-items:center;justify-content:flex-start;gap:10px;margin-top:8px;min-width:0}
+#hero.pnl-collapsed>.hero-mini{display:flex!important}
+.hero-mini-play{flex:0 0 auto;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;color:#fff;font:inherit;font-size:1rem;font-weight:800;line-height:1;background:linear-gradient(145deg,var(--pink),var(--violet));box-shadow:0 6px 16px rgba(255,61,139,.28);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.hero-mini-n{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(164,156,196,.28);color:var(--text);font-size:.86rem;font-weight:800;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+@media (max-width:420px){.hero-mini{gap:8px}.hero-mini-play{width:36px;height:36px}.hero-mini-n{font-size:.8rem;padding:3px 8px}}
 .clocks.pnl-collapsed{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 12px}
 [data-panel-id].pnl-collapsed>.pnl-bar{margin:0}
 [data-panel-id].pnl-collapsed .pnl-title{display:block}
@@ -441,6 +446,11 @@ body.lay-on [data-panel-id].pnl-collapsed>.lay-ctl{display:flex;margin:0 0 6px}
     <button type="button" class="nxt" id="nextRoomBtn">اتاق بعدی</button>
   </div>
   <audio id="audio" preload="none" playsinline></audio>
+  <div class="hero-mini" id="heroMini">
+    <button type="button" class="hero-mini-play" id="heroMiniPlay" aria-label="پخش یا توقف نبرد اندیشه ها">▶</button>
+    <span class="hero-mini-n" id="heroMiniStage" dir="ltr">🎤 —</span>
+    <span class="hero-mini-n" id="heroMiniRoom" dir="ltr">🏠 —</span>
+  </div>
 </header>
 
   <section class="card now full" id="nowCard" data-panel-id="now" data-panel-label="عنوان نبرد اندیشه ها">
@@ -1197,7 +1207,7 @@ var userStop=false,edgeSeek=false,reconN=0,reconT=0,streamIdx=0,lastTick=0,lastT
 function isReconText(m){return /اتصال مجدد|reconnect|retrying|retry/i.test(String(m||""))}
 function setSt(m,k){if(isReconText(m)){m=wantMain()?"در حال پخش «نبرد اندیشه ها»":(m?"":m);k=""}st.textContent=m||"";st.className="st"+(k?" "+k:"")}
 function mainMediaPlaying(){return !!(audio&&!audio.paused&&!audio.ended&&audio.readyState>=2&&lastTickAt&&Date.now()-lastTickAt<4000)}
-function setOn(on){playing=on;hero.classList.toggle("on",on);$("pIc").textContent=on?"❚❚":"▶";$("pTx").textContent="نبرد اندیشه ها";if(window.rcOnPlayback)window.rcOnPlayback()}
+function setOn(on){playing=on;hero.classList.toggle("on",on);$("pIc").textContent=on?"❚❚":"▶";$("pTx").textContent="نبرد اندیشه ها";var mini=$("heroMiniPlay");if(mini){mini.textContent=on?"❚❚":"▶";mini.setAttribute("aria-pressed",on?"true":"false")}if(window.rcOnPlayback)window.rcOnPlayback()}
 function streams(){return(cfg.STREAMS||[]).filter(function(s){return s&&s.url})}
 function pingPlay(){if(window.rcOnPlayback)window.rcOnPlayback()}
 function ok(s){reconN=0;recovering=false;setOn(true);setSt("در حال پخش «نبرد اندیشه ها»");lastTick=audio.currentTime||0;lastTickAt=Date.now();pingPlay()}
@@ -1245,6 +1255,7 @@ setInterval(function(){if(!wantMain()||audio.paused||recovering)return;if(lastTi
 function pauseMain(){userStop=true;clearRecon();recovering=false;reconN=0;try{audio.pause()}catch(e){}setOn(false);setSt("متوقف شد");pingPlay()}
 function playMain(){userStop=false;clearRecon();if(playing&&audio.src){audio.play().then(function(){ok()}).catch(function(){tryIdx(0)});return}tryIdx(0)}
 $("playBtn").addEventListener("click",function(){if(playing&&!userStop){pauseMain();return}playMain()});
+if($("heroMiniPlay"))$("heroMiniPlay").addEventListener("click",function(){$("playBtn").click()});
 audio.addEventListener("pause",function(){if(userStop||edgeSeek||recovering)return;if(playing){audio.play().catch(function(){if(!userStop)scheduleMainRecon();else{setOn(false);setSt("متوقف شد")}})}});
 audio.addEventListener("play",function(){if(!userStop)setOn(true)});
 /* JS-driven equalizer bars (works on iPhone even with Reduce Motion) */
@@ -1269,7 +1280,8 @@ function renderStage(list){var ul=$("stage");ul.textContent="";
  (list||[]).slice(0,60).forEach(function(p){if(!p||!p.name)return;var n=clean(p.name,40);var li=el("li",p.speaking?"spk":"");
   var av=el("div","av",Array.from(n.trim())[0]||"?");av.style.background=color(n);li.appendChild(av);li.appendChild(document.createTextNode(n));
   if(p.role==="moderator"){var star=el("span","modstar","★");star.title="مدیر";star.setAttribute("aria-label","مدیر");av.appendChild(star)};ul.appendChild(li)});
- $("stageEmpty").style.display=ul.children.length?"none":"block"}
+ $("stageEmpty").style.display=ul.children.length?"none":"block";
+ var stageN=$("heroMiniStage");if(stageN)stageN.textContent="🎤 "+enCount(ul.children.length)}
 function inAppBrowser(){var ua=navigator.userAgent||"";
  if(/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Twitter|Line\/|WhatsApp|MicroMessenger|LinkedInApp|Snapchat|BytedanceWebview|musical_ly|TikTok|Clubhouse|Telegram|; wv\)/i.test(ua))return true;
  if(/iPhone|iPad|iPod/i.test(ua)&&!/Safari/i.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua))return true;
@@ -1322,7 +1334,9 @@ function clubhouseCountOk(n){return typeof n==="number"&&isFinite(n)&&n>=0&&n===
 function paintClubhouseCount(m){
  var pb=$("playBtn");if(!pb)return;
  var b=pb.querySelector(".lrk-ch"),n=m&&m.clubhouse_count;
- if(!clubhouseCountOk(n)){if(b&&b.parentNode)b.parentNode.removeChild(b);return}
+ var roomN=$("heroMiniRoom");
+ if(!clubhouseCountOk(n)){if(b&&b.parentNode)b.parentNode.removeChild(b);if(roomN)roomN.textContent="🏠 —";return}
+ if(roomN)roomN.textContent="🏠 "+enCount(n);
  if(!b){b=el("span","lrk lrk-ch");b.setAttribute("dir","ltr");pb.appendChild(b)}
  b.setAttribute("dir","ltr");
  b.setAttribute("aria-label","حاضران در اتاق کلاب‌هاوس");

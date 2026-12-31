@@ -4,7 +4,7 @@
  * music24/now.json, or the anonymous /rooms/hb ping — those go straight to
  * the network so playback and low-latency stay untouched.
  */
-var CACHE = "rc-shell-v33";
+var CACHE = "rc-shell-v34";
 var PRECACHE = [
   "/",
   "/index.html",
