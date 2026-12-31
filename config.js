@@ -29,9 +29,9 @@ window.RC_CONFIG = {
   YOUTUBE_CHANNEL_URL: "https://www.youtube.com/@radioclub301",
   YOUTUBE_SUBSCRIBE_URL: "https://www.youtube.com/@radioclub301?sub_confirmation=1",
   YOUTUBE_POLL_SEC: 60,
-  /* Combined X + Radio 24 headlines. Network-only; never cache stale. */
-  NEWS_URL: "https://clubhouse-mini.tail4a3417.ts.net/rooms/news.json",
-  NEWS_POLL_SEC: 120,
+  /* Radio 24 news ticker. Network-only; never cache stale. */
+  RADIO24_NEWS_URL: "https://clubhouse-mini.tail4a3417.ts.net/rooms/radio24-news.json",
+  RADIO24_NEWS_POLL_SEC: 120,
   /* Radio 24 now/next/recent + Nabard archives. Network-only; never cache stale. */
   PROGRAM_URL: "https://clubhouse-mini.tail4a3417.ts.net/rooms/program.json",
   PROGRAM_POLL_SEC: 150,

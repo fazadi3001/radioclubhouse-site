@@ -94,6 +94,21 @@ h2{font-size:1.02rem;margin:0 0 10px;font-weight:700;display:flex;align-items:ce
 @media (max-width:420px){.clocks{padding-bottom:15px}.ck-bar{--ck-h:64px}.panels>.clocks-top{margin:0}}
 #clocks.pnl-collapsed{padding-bottom:8px}
 #clocks.pnl-collapsed>.ck-bar{display:block!important;--ck-h:28px;height:28px;margin-top:6px}
+#clocks .pnl-title{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:1.4em;font-size:1.2rem;line-height:1;overflow:visible}
+#clocks .pnl-bar{margin:0 0 6px}
+.nw-bar{--nw-h:48px;display:none;position:relative;height:var(--nw-h);background:#050507;border-top:2px solid #5A4B14;overflow:hidden;direction:ltr}
+#clocks.nw-ready:not(.pnl-collapsed)>.nw-bar{display:block}
+#clocks.nw-ready:not(.pnl-collapsed)>.ck-bar{display:none}
+.nw-view{height:100%;overflow:hidden}
+.nw-track{display:flex;align-items:center;width:max-content;height:100%;will-change:transform}
+.nw-item{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:8px;height:100%;padding:0 calc(var(--nw-h) * 40 / 48);box-sizing:border-box;white-space:nowrap}
+.nw-text{display:block;color:#F5F5F0;font-family:Vazirmatn,Tahoma,sans-serif;font-weight:800;font-synthesis:none;font-size:17px;line-height:1.45;white-space:nowrap;direction:rtl;unicode-bidi:isolate}
+.nw-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:22px;padding:2px 9px;border-radius:999px;font-family:Vazirmatn,Tahoma,sans-serif;font-weight:700;font-synthesis:none;font-size:12px;line-height:1.35;white-space:nowrap;color:#fff}
+.nw-badge.news{background:#E63946}
+.nw-badge.market{background:#38BDF8;color:#062033}
+.nw-badge.sport{background:#10B981;color:#042016}
+.nw-badge.other{background:#8A8170;color:#F5F5F0}
+@media (max-width:420px){.nw-bar{--nw-h:42px}.nw-text{font-size:15px}.nw-badge{font-size:11px;min-height:20px;padding:2px 8px}.nw-item{gap:6px;padding:0 28px}}
 .ch-btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:#1b1203;font-weight:800;font-size:1.1rem;
 background:linear-gradient(120deg,#fde047,#fb923c);border-radius:16px;padding:16px;box-shadow:0 8px 26px rgba(251,146,60,.3)}
 .links3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}@media (max-width:600px){.links3{grid-template-columns:1fr}}
@@ -296,22 +311,6 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .pacts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .pacts .ar-sh,.nxt{border:1px solid rgba(139,92,246,.55);background:rgba(0,0,0,.3);color:var(--text);font:inherit;font-size:.74rem;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nxt{border-color:rgba(34,211,238,.45);background:rgba(34,211,238,.12)}
-/* news ticker */
-.nt{margin:0 0 12px;border-radius:16px;background:linear-gradient(135deg,rgba(139,92,246,.16),rgba(255,61,139,.1));border:1px solid rgba(139,92,246,.35);overflow:hidden}
-.nt[hidden]{display:none!important}
-.nt-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:44px}
-.nt-k{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:rgba(248,113,113,.16);color:#fecaca;font-size:.72rem;font-weight:800;white-space:nowrap}
-.nt-k i{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1.4s infinite}
-.nt-view{flex:1;min-width:0;overflow:hidden;position:relative;height:1.55em}
-.nt-line{display:flex;align-items:center;gap:6px;min-width:0;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:.82rem;text-align:right;cursor:pointer;padding:0}
-.nt-line span.tx{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nt-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#111;color:#fff;font-size:.68rem;font-weight:800;line-height:1}
-.nt-more{flex:0 0 auto;border:0;background:transparent;color:var(--cyan);font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;padding:4px 2px}
-.nt-list{list-style:none;margin:0;padding:0 10px 10px;display:flex;flex-direction:column;gap:6px;max-height:280px;overflow:auto}
-.nt-list[hidden]{display:none!important}
-.nt-list li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);font-size:.8rem;line-height:1.5}
-.nt-list button{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;text-align:right;cursor:pointer;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nt.paused .nt-line{opacity:.92}
 /* program / archives */
 .pg h2{justify-content:space-between}
 .pg-tog{border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--text);font:inherit;font-size:.72rem;font-weight:700;padding:4px 10px;cursor:pointer}
@@ -335,20 +334,19 @@ footer .legal a:hover,footer .legal a:focus-visible{color:var(--text)}
 .mini-btn{flex:0 0 auto;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;color:#fff;font-size:1rem;background:linear-gradient(145deg,var(--pink),var(--violet))}
 .mini-btn.mute,.mini-btn.next{width:auto;min-width:40px;border-radius:999px;padding:0 10px;font-size:.72rem;font-weight:800;background:#2a2350}
 .mini-btn.next{background:rgba(34,211,238,.16);color:var(--text);border:1px solid rgba(34,211,238,.35)}
-@media (max-width:420px){.mini-btn.next{padding:0 8px;font-size:.66rem}.nt-k{font-size:.66rem;padding:3px 7px}.nt-line{font-size:.76rem}}
-/* share / news sheets */
-.share-sheet,.news-sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(6,4,16,.72)}
-.share-sheet[hidden],.news-sheet[hidden]{display:none!important}
-.share-card,.news-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
-.share-card h3,.news-card h3{margin:0 0 8px;font-size:1rem}
+@media (max-width:420px){.mini-btn.next{padding:0 8px;font-size:.66rem}}
+/* share sheet */
+.share-sheet{position:fixed;inset:0;z-index:45;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(6,4,16,.72)}
+.share-sheet[hidden]{display:none!important}
+.share-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.share-card h3{margin:0 0 8px;font-size:1rem}
 .share-url{margin:0 0 12px;padding:8px 10px;border-radius:12px;background:var(--card2);color:var(--cyan);font-size:.78rem;word-break:break-all;direction:ltr;unicode-bidi:isolate;text-align:left}
 .share-actions{display:flex;flex-direction:column;gap:8px}
 .share-actions a,.share-actions button{display:block;width:100%;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
 .share-main{color:#fff;background:linear-gradient(135deg,var(--violet),var(--pink))}
 .share-tg{color:#fff;background:linear-gradient(135deg,#2AABEE,#229ED9)}
 .share-wa{color:#fff;background:linear-gradient(135deg,#25D366,#128C7E)}
-.share-copy,.share-close,.news-close{color:var(--text);background:#2a2350;font-weight:600}
-.news-card p{margin:0 0 12px;font-size:.9rem;line-height:1.7;white-space:pre-wrap}
+.share-copy,.share-close{color:var(--text);background:#2a2350;font-weight:600}
 .rc-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#241b45;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.82rem;z-index:50;opacity:0;pointer-events:none;transition:opacity .18s ease}
 .rc-toast.show{opacity:1}
 /* visitor layout reorder — hidden until «چیدمان» is on */
@@ -411,22 +409,15 @@ body.lay-on [data-panel-id].pnl-collapsed>.lay-ctl{display:flex;margin:0 0 6px}
   </div>
 </div>
 <div class="panels" id="panels">
-<section class="clocks clocks-top full" id="clocks" data-panel-id="clocks" data-panel-label="ساعت شهرها" aria-label="ساعت شهرها">
+<section class="clocks clocks-top full" id="clocks" data-panel-id="clocks" data-panel-label="اخبار رادیو ۲۴" aria-label="اخبار رادیو ۲۴">
+  <div class="nw-bar" id="newsBar" aria-live="off">
+    <div class="nw-view"><div class="nw-track" id="newsTrack"></div></div>
+  </div>
   <div class="ck-bar" id="clockTicker" aria-hidden="false">
     <div class="ck-view"><div class="ck-track" id="clockTrack"></div></div>
   </div>
 </section>
 <header class="hero full" id="hero" data-panel-id="hero" data-panel-label="پخش نبرد اندیشه ها">
-  <div class="nt" id="newsTicker" hidden aria-label="تازه‌های خبر">
-    <div class="nt-bar">
-      <span class="nt-k"><i></i> تازه‌های خبر</span>
-      <div class="nt-view" id="newsView">
-        <button type="button" class="nt-line" id="newsLine"><span class="tx" id="newsText"></span></button>
-      </div>
-      <button type="button" class="nt-more" id="newsMore" aria-expanded="false">فهرست</button>
-    </div>
-    <ul class="nt-list" id="newsList" hidden></ul>
-  </div>
   <audio id="roomAudio" preload="none" playsinline crossorigin="anonymous"></audio>
   <div class="hrow">
     <img class="logo" src="assets/logo.jpg" width="84" height="84" alt="Radio Clubhouse">
@@ -715,10 +706,14 @@ function paintMinBtn(panel, on){
   btn.setAttribute("aria-label", (on?"باز کردن":"کوچک کردن")+(label?": "+label:""));
   btn.setAttribute("title", on?"باز کردن":"کوچک کردن");
 }
+function clocksHeaderIcon(panel){
+  return panel&&panel.classList.contains("pnl-collapsed")?"⏰":"🌍";
+}
 function defaultPanelTitle(panel){
   var pid=panel.getAttribute("data-panel-id")||"";
   var label=panel.getAttribute("data-panel-label")||"";
   var icon=PANEL_ICON[pid]||"";
+  if(pid==="clocks") return clocksHeaderIcon(panel);
   return (icon?icon+" ":"")+label;
 }
 function liveNowTitle(){
@@ -735,6 +730,12 @@ function paintPanelTitle(panel){
   title=panel.querySelector(".pnl-title");
   if(!title) return;
   fallback=defaultPanelTitle(panel);
+  if(panel.getAttribute("data-panel-id")==="clocks"){
+    title.textContent=fallback;
+    title.setAttribute("title", fallback);
+    title.setAttribute("aria-label", panel.classList.contains("pnl-collapsed")?"ساعت شهرها":"اخبار رادیو ۲۴");
+    return;
+  }
   if(panel.getAttribute("data-panel-id")==="now"&&panel.classList.contains("pnl-collapsed")){
     live=liveNowTitle();
     if(live){
@@ -1007,7 +1008,7 @@ document.getElementById("layDone").addEventListener("click", function(){setEdit(
 document.getElementById("layReset").addEventListener("click", resetOrder);
 document.addEventListener("keydown", function(e){
   if(e.key!=="Escape"||!document.body.classList.contains("lay-on")) return;
-  var sheet=document.querySelector(".chat-sheet:not([hidden]), .share-sheet:not([hidden]), .news-sheet:not([hidden])");
+  var sheet=document.querySelector(".chat-sheet:not([hidden]), .share-sheet:not([hidden])");
   if(sheet) return;
   setEdit(false);
 });
@@ -1045,13 +1046,6 @@ new MutationObserver(function(){
       <button type="button" class="share-copy" id="shareCopy">کپی لینک</button>
       <button type="button" class="share-close" id="shareClose">بستن</button>
     </div>
-  </div>
-</div>
-<div class="news-sheet" id="newsSheet" hidden>
-  <div class="news-card" role="dialog" aria-modal="true" aria-labelledby="newsSheetTitle">
-    <h3 id="newsSheetTitle">تازه‌های خبر</h3>
-    <p id="newsSheetText"></p>
-    <button type="button" class="news-close" id="newsSheetClose">بستن</button>
   </div>
 </div>
 <div class="mini" id="miniPlayer" hidden>
@@ -1192,6 +1186,91 @@ setInterval(paintTimes,1000);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){paintTimes();paintWx()}).catch(function(){});
 raf=requestAnimationFrame(step);
 window.rcClockForceTime=function(text){var cells=track.querySelectorAll(".ck-time bdi"),i;for(i=0;i<cells.length;i++)cells[i].textContent=text};
+})();
+
+/* Radio 24 news ticker: maximized clocks panel; clock ticker stays as fallback and minimized view */
+(function(){
+var panel=$("clocks"),bar=$("newsBar"),track=$("newsTrack");
+if(!panel||!bar||!track)return;
+var cfg=window.RC_CONFIG||{};
+var BASE=(cfg.ROOMS_BASE||cfg.LIVE_BASE||"").replace(/\/$/,"");
+var URL=cfg.RADIO24_NEWS_URL||(BASE?BASE+"/rooms/radio24-news.json":"");
+var POLL=Math.max(60,cfg.RADIO24_NEWS_POLL_SEC||120)*1000;
+var items=[],raf=0,off=0,last=0,half=0,loaded=false;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)");
+function clean(s,n){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,n||500)}
+function catClass(it){
+ var c=String((it&& (it.category||it.type))||"").toLowerCase();
+ if(c==="news")return "news";
+ if(c==="market")return "market";
+ if(c==="football"||c==="sports"||c==="sport")return "sport";
+ return "other"}
+function itemNode(it){
+ var wrap=document.createElement("div");
+ wrap.className="nw-item";
+ wrap.setAttribute("dir","rtl");
+ if(it.label){
+  var badge=document.createElement("span");
+  badge.className="nw-badge "+catClass(it);
+  badge.textContent=it.label;
+  wrap.appendChild(badge);
+ }
+ var text=document.createElement("span");
+ text.className="nw-text";
+ text.textContent=it.text;
+ wrap.appendChild(text);
+ return wrap}
+function fill(seq){
+ var i;track.textContent="";
+ for(i=0;i<seq.length;i++)track.appendChild(itemNode(seq[i]))}
+function build(){
+ if(!items.length)return;
+ var seq=items.slice(),guard=0;
+ fill(seq);
+ while(track.scrollWidth<Math.max(bar.clientWidth,320)*1.2&&guard<8){
+  seq=seq.concat(items);fill(seq);guard++}
+ fill(seq.concat(seq));
+ half=track.scrollWidth/2;
+ if(off>=half)off=0}
+function showNews(on){
+ loaded=!!on;
+ panel.classList.toggle("nw-ready",loaded);
+ if(loaded)build()}
+function parse(j){
+ var arr=(j&&Array.isArray(j.items))?j.items:[],out=[];
+ arr.forEach(function(it){
+  if(!it)return;
+  var t=clean(it.text,500);if(!t)return;
+  out.push({type:clean(it.type,40),category:clean(it.category,40),label:clean(it.label,40),text:t})});
+ return out}
+function load(){
+ if(!URL)return;
+ fetch(URL,{cache:"no-store",credentials:"omit"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var next=parse(j);
+  if(!next.length)throw 0;
+  items=next;showNews(true);
+ }).catch(function(){if(!loaded)showNews(false)})}
+function step(ts){
+ if(!last)last=ts;
+ var dt=Math.min(0.05,(ts-last)/1000);last=ts;
+ if(loaded&&!panel.classList.contains("pnl-collapsed")){
+  var h=bar.clientHeight||48,speed=100*(h/126);
+  if(reduce&&reduce.matches)speed*=0.35;
+  off+=speed*dt;
+  if(half>0&&off>=half)off-=half;
+  track.style.transform="translateX("+(off-half)+"px)";
+ }
+ raf=requestAnimationFrame(step)}
+load();
+setInterval(function(){if(!document.hidden)load()},POLL);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(loaded)build()}).catch(function(){});
+window.addEventListener("resize",function(){if(loaded)build()});
+raf=requestAnimationFrame(step);
+window.rcNewsTicker={
+ items:function(){return items.slice()},
+ loaded:function(){return loaded},
+ offset:function(){return off}
+};
 })();
 
 /* room link */
@@ -1907,65 +1986,14 @@ poll();
 "use strict";
 var cfg=window.RC_CONFIG||{};
 var BASE=(cfg.ROOMS_BASE||cfg.LIVE_BASE||"").replace(/\/$/,"");
-var NEWS=cfg.NEWS_URL||(BASE?BASE+"/rooms/news.json":"");
 var PROG=cfg.PROGRAM_URL||(BASE?BASE+"/rooms/program.json":"");
 function $(id){return document.getElementById(id)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e}
 function clean(s,n){return String(s==null?"":s).replace(/[\u0000-\u001f\u007f]/g," ").replace(/\s+/g," ").trim().slice(0,n||400)}
 function getT(url,ms){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},ms||10000);
  return fetch(url,{cache:"no-store",credentials:"omit",signal:c?c.signal:undefined}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()},function(e){clearTimeout(t);throw e})}
-function stripNews(s){
- s=clean(s,700);
- s=s.replace(/https?:\/\/[^\s]+/gi," ");
- s=s.replace(/\b(?:www\.)?[a-z0-9][a-z0-9.-]*\.(?:com|ir|net|org|news|info|co|uk|tv|io)(?:\/[^\s]*)?/gi," ");
- s=s.replace(/\s*[|｜]\s*[^\s|｜].{0,48}$/g,"");
- s=s.replace(/iranwire|iranintl|iran international|euronews|radio ?farda|radiofarda|bbc(?: persian)?|voa|deutsche welle|\bdw\b|axios|wall street journal|new york times|israel hayom|صدای آمریکا|ایران اینترنشنال|ایران اینترنشنال|یورونیوز|بی‌بی‌سی|بی بی سی|رادیو فردا|دویچه[\s‌-]*وله|ایران[\s‌-]*وایر|ایندیپندنت|وال[\s‌-]*استریت[\s‌-]*ژورنال|نیویورک[\s‌-]*تایمز|تایمز اسرائیل|اکسیوس/gi," ");
- return s.replace(/\s+/g," ").trim()}
 function ytOk(u){try{var x=new URL(String(u));if(x.protocol!=="https:")return null;var h=x.hostname.toLowerCase();if(h==="youtu.be"||h==="www.youtu.be"||h==="youtube.com"||h==="www.youtube.com"||h==="m.youtube.com")return x.href}catch(e){}return null}
 function whenFa(v){try{var d=new Date(v);if(isNaN(d.getTime()))return "";return d.toLocaleString("fa-IR",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
-
-/* ---- news ticker: rotate headlines, pause on hover/touch, expand list; never show outlet names/domains/urls ---- */
-var newsItems=[],newsIdx=0,newsPaused=false,newsTimer=0,newsOpen=false;
-function newsSheet(text){var sh=$("newsSheet");if(!sh)return;$("newsSheetText").textContent=text||"";sh.hidden=false}
-function closeNews(){var sh=$("newsSheet");if(sh)sh.hidden=true}
-function paintNews(){
- var box=$("newsTicker"),line=$("newsLine"),list=$("newsList");
- if(!box||!line)return;
- if(!newsItems.length){box.hidden=true;return}
- box.hidden=false;
- var it=newsItems[newsIdx%newsItems.length];
- line.textContent="";
- if(it.kind==="x")line.appendChild(el("span","nt-x","𝕏"));
- line.appendChild(el("span","tx",it.text));
- if(list&&newsOpen){
-  list.textContent="";
-  newsItems.slice(0,18).forEach(function(n){
-   var li=el("li"),b=el("button");b.type="button";
-   if(n.kind==="x")b.appendChild(el("span","nt-x","𝕏"));
-   b.appendChild(document.createTextNode((n.kind==="x"?" ":"")+n.text));
-   b.addEventListener("click",function(){newsSheet(n.text)});
-   li.appendChild(b);list.appendChild(li)});
-  list.hidden=false}else if(list)list.hidden=true}
-function rotateNews(){if(newsPaused||newsOpen||newsItems.length<2)return;newsIdx=(newsIdx+1)%newsItems.length;paintNews()}
-function loadNews(){if(!NEWS)return;getT(NEWS,10000).then(function(j){
- var arr=(j&&Array.isArray(j.items))?j.items:[],out=[];
- arr.forEach(function(it){if(!it|| (it.kind!=="x"&&it.kind!=="radio24"))return;var t=stripNews(it.text);if(!t)return;out.push({id:clean(it.id,80),kind:it.kind,text:t})});
- newsItems=out;if(newsIdx>=newsItems.length)newsIdx=0;paintNews()}).catch(function(){})}
-(function(){
- var box=$("newsTicker"),line=$("newsLine"),more=$("newsMore"),list=$("newsList");
- if(!box)return;
- function pause(){newsPaused=true;box.classList.add("paused")}
- function resume(){newsPaused=false;box.classList.remove("paused")}
- box.addEventListener("mouseenter",pause);box.addEventListener("mouseleave",resume);
- box.addEventListener("touchstart",pause,{passive:true});box.addEventListener("touchend",function(){setTimeout(resume,1200)},{passive:true});
- box.addEventListener("focusin",pause);box.addEventListener("focusout",resume);
- if(line)line.addEventListener("click",function(){var it=newsItems[newsIdx%Math.max(1,newsItems.length)];if(it)newsSheet(it.text)});
- if(more)more.addEventListener("click",function(){newsOpen=!newsOpen;more.setAttribute("aria-expanded",newsOpen?"true":"false");more.textContent=newsOpen?"بستن":"فهرست";paintNews()});
- var sh=$("newsSheet");if(sh){ $("newsSheetClose").addEventListener("click",closeNews);sh.addEventListener("click",function(e){if(e.target===sh)closeNews()});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!sh.hidden)closeNews()})}
-})();
-loadNews();setInterval(function(){if(!document.hidden)loadNews()},Math.max(60,cfg.NEWS_POLL_SEC||120)*1000);
-newsTimer=setInterval(rotateNews,5200);
 
 /* ---- program / archives ---- */
 window.rcRadio24Title="";
